@@ -37,7 +37,8 @@ function journey(q){
  const [c,title,steps]=programs[q-12],x=db.entries[q],history=x?.history||[],n=history.length,done=n===steps.length
  const [label,min,gear,action,proof,sample]=steps[Math.min(n,steps.length-1)]
  show(title,`<small class="orange">${teamNames[c]} · Örnek · ${n}/${steps.length}</small>
- ${steps.map(([name],i)=>`<p>${i<n?'✓':i===n?'→':'🔒'} ${name}${i<n?'<br>'+safe(history[i].note):''}</p>`).join('')}
+ ${steps.map(([name],i)=>`<p>${i<n?'✓':i===n?'→':freeLab?'○':'🔒'} ${name}${i<n?'<br>'+safe(history[i].note):''}</p>`).join('')}
+ ${freeLab&&steps.length>1?'<details><summary>Tüm adımları incele</summary>'+steps.map(([name,time,materials,task,proof,sample])=>'<h3>'+name+'</h3><p>'+time+' dk · '+materials+'</p><p>'+task+'</p><p>Teslim · '+proof+'</p><p>Örnek · '+sample+'</p>').join('')+'</details>':''}
  ${done?'<h2>✓ Tamamlandı</h2>'+(q===13?btn('Yeni gelenlere demleme göster · Açık tadıma katıl','sessionView(1)'):'')+(freeLab?btn('Yeniden başlat','again('+q+')'):''):`<h2>${label}</h2><p>${min} dk · ${gear}</p><p>${action}</p>
  ${c===3?btn('Claude Code rehberi ↗','modal.close();openCode()'):c===2&&steps.length===1?btn('Son Sinyal ↗',"location.href='/son-sinyal.html'"):''}
  <p><b>Teslim</b> · ${proof}</p><div class="box">Örnek teslim<br>${sample}</div><p>Onaylayan · ${clubsLive[c][5]} (örnek sorumlu)</p>

@@ -1,9 +1,10 @@
 // Local-only adapter. Never receives a remote session or calls the network.
 const labKey='sal:preview:1'
 const roles=['Üye','Etkinliği açan kişi','Kasa görevlisi','Yönetici','Jüri']
-const times=['Etkinlikten önce','Etkinlik saatinde','Bittikten sonra']
+const times=['Etkinlikten önce','Etkinlik saatinde','Bittikten sonra · +16 dk','Gerçek saat','Ek süre · +14 dk']
 const presets=['Yeni üye','8 damgalı üye','Eğitimi yarım kalan üye','Yarışmaya hazır üye']
 const guides={
+ rights:['AI ile üretirken: haklar, kişiler ve doğru etiket',3,'rightsLesson()'],
  salGuidePhoto:['AI ile ürün fotoğrafı çekmek',8,'openGuide()'],
  salGuideVideo:['Fotoğraftan video reklama',8,'openVideo()'],
  salGuideScience:['Claude Science',10,'openScience()'],
@@ -17,13 +18,18 @@ function fresh(){
 function readLab(){
  try{return JSON.parse(localStorage.getItem(labKey))||fresh()}catch{alert('Test kaydı okunamadı. Tarayıcı depolamasını kontrol et.');return fresh()}
 }
+let lastSaved=localStorage.getItem(labKey)
 let db=readLab()
 const testing=!!db.login
 function persist(){
- try{localStorage.setItem(labKey,JSON.stringify(db))}
+ try{
+ if(localStorage.getItem(labKey)!==lastSaved){location.reload();return}
+ const data=JSON.stringify(db)
+ if(data!==lastSaved){localStorage.setItem(labKey,data);lastSaved=data}
+ }
  catch{alert('Test kaydı saklanamadı. Depolama alanını kontrol et.');throw Error('storage')}
 }
-function changeLab(fields){Object.assign(db,fields);persist();location.replace('/')}
+function changeLab(fields){Object.assign(db,fields);persist();location.replace(fields.login===true&&location.search?location.pathname+location.search:'/')}
 function record(key,label,points=0,stamps=0,club=null,score=0){
  db.ledger[key]??={label,points,stamps,club,score,user:db.id,date:new Date().toISOString()}
 }
@@ -32,6 +38,7 @@ function writeLab(k,v){
  if(v==null)delete db.kv[k];else db.kv[k]=v
  if(guides[k]){
  const [title,n]=guides[k],x=JSON.parse(v||'{}')
+ if(v)db.kv[k]=JSON.stringify({...x,user:db.id,date:new Date().toISOString(),approved:x.done?.length===n})
  if(x.done?.length===n)record(k,title,db.rates.course)
  else delete db.ledger[k]
  }
@@ -41,7 +48,7 @@ const sandboxStore=new Proxy({
  getItem:k=>db.kv[k]??null,setItem:writeLab,removeItem:k=>writeLab(k,null)
 },{get:(o,k)=>o[k]??db.kv[k],set:(o,k,v)=>{writeLab(k,v);return true}})
 function prepare(i){
- db=fresh();db.login=true
+ const strict=db.strict;db=fresh();db.strict=i!==0&&strict;db.login=true
  if(i===1)db.base=8
  if(i===2||i===3)for(const k of (i===2?['salGuidePhoto']:['salGuidePhoto','salGuideVideo','rights'])){
  const count=i===2?4:(guides[k]?.[1]||3)
@@ -52,7 +59,7 @@ function prepare(i){
 function labRPC(name,{op,args={},payload}){
  const admin=db.role===3,cashier=db.role===2
  if(name==='sal_between'){
- if(op==='finish'&&!db.between){db.between={answers:payload,shared:false};record('between','Between',0,1)}
+ if(op==='finish'&&!db.between){db.between={answers:payload,shared:false,date:new Date().toISOString()};record('between','Between',0,1)}
  if(op==='share')db.between.shared=payload
  persist()
  return {data:op==='panel'?[]:db.between}
@@ -62,9 +69,9 @@ function labRPC(name,{op,args={},payload}){
  if(programs[x.quest-12])return approveStep(x)
  x.status='done';x.approved=new Date().toISOString()
  const item=catalog[x.quest]
- record('q'+x.quest,item[0],db.rates.task,item[3])
+ record('q'+x.quest,item[0],db.rates.task,item[3],item[8]??null,item[8]!=null?db.rates.clubTask:0)
  }
- if(op==='join'&&!entry&&!locked(q))db.entries[q]={quest:q,status:'active',user:db.id,date:new Date().toISOString()}
+ if(op==='join'&&!entry&&!locked(q))db.entries[q]={quest:q,club:catalog[q]?.[8]??null,status:'active',user:db.id,date:new Date().toISOString()}
  if(op==='submit'&&entry?.status==='active'){
  entry.note=args.note;entry.revision=crypto.randomUUID()
  if(q===0){
@@ -100,10 +107,11 @@ function labPanel(){
  const choose=(label,key,arr)=>`<label>${label}<select style="width:100%;min-height:46px;border-radius:12px;padding:10px;background:#29292d;color:white;margin:6px 0 14px" onchange="changeLab({${key}:${key==='strict'?'!!Number(this.value)':'Number(this.value)'}})">${arr.map((t,i)=>`<option value="${i}" ${i===+db[key]?'selected':''}>${t}</option>`).join('')}</select></label>`
  show('Test paneli',`<p>Örnek hesap · Yalnızca bu cihaz</p><div class="box"><h2>${sumLab('points')} kişisel puan</h2>${state.total} damga · ${Math.floor(state.total/9)-db.used} hediye kahve</div>
  ${choose('Rol değiştir','role',roles)}${choose('Kilitler','strict',['Hepsi açık','Gerçek kurallar'])}${choose('Zamanı değiştir','time',times)}
- ${db.role===3?btn("Soru ve puan yönetimi","settingsLab()"):""}<button class="action" onclick="go(4)">Profil ve teslimler ↗</button>
+ ${db.role===3?btn("Soru ve puan yönetimi","settingsLab()")+btn("Yarışma ayarları","contestSettings()"):""}<button class="action" onclick="go(4)">Profil ve teslimler ↗</button>
  ${db.role===2&&db.qr?`<button class="box" onclick="cash('stamp','${db.qr.token}')">Son QR · Damga ekle</button><button class="box" onclick="cash('redeem','${db.qr.token}')">Hediyeyi kullan</button>`:''}
+ <details><summary>Yarışmalar ve jüri</summary>${[0,1,2].map(contestCard).join('')}</details>
  <details><summary>Hazır durumlar</summary><p>Seçim, mevcut test kaydının yerini alır.</p>${presets.map((s,i)=>`<button class="box" onclick="prepare(${i})">${s}</button>`).join('')}</details>
- <details><summary>Örnek kişiler ekle · ${db.people.length}</summary>${['Katılımcı','Son yeri alan','Aynı topluluktan düzenleyen'].map((s,i)=>`<button class="box" onclick="db.people.push(${i});persist();labPanel()">+ ${s}</button>`).join('')}</details>
+ <details><summary>Örnek kişiler ekle · ${db.people.length}</summary><select id="eventPick" aria-label="Örnek kişi için etkinlik">${db.events.map((e,i)=>!e.past&&e.limit&&e.status==='Onaylandı'?'<option value="'+i+'">'+safe(e.title)+'</option>':'').join('')}</select>${['Katılımcı','Son yeri alan','Aynı topluluktan düzenleyen'].map((s,i)=>`<button class="box" onclick="addExample(${i})">+ ${s}</button>`).join('')}</details>
  <details><summary>Puan hareketleri</summary>${Object.values(db.ledger).reverse().map(x=>`<p>${escapeText(x.label)} · ${x.points} puan · ${x.stamps} damga · ${new Date(x.date).toLocaleDateString('tr')}</p>`).join('')||'<p>Henüz hareket yok.</p>'}</details>
  <button class="box" onclick="if(confirm('Yalnızca bu test hesabının kayıtları silinsin mi?'))prepare(0)">Her şeyi sıfırla</button>`)
 }
@@ -125,3 +133,13 @@ await s.connect(new StdioServerTransport());</pre>`,'Sunucuyu yazdım'],
  ['Çağrıyı sına','<p>Metin alanına “bir iki üç” yaz. Sonuç 3 olmalı. Ardından yalnız boşluk gönder. Şemanın reddettiğini doğrula.</p>','İki sonucu karşılaştırdım']
  ],refs:[['Inspector','https://modelcontextprotocol.io/docs/tools/inspector']]})
 }
+// A second local tab may have changed role or reset the sample user.
+window.addEventListener('storage',e=>{
+ if(e.key!==labKey||e.newValue===JSON.stringify(db))return
+ const notice=document.createElement('button')
+ notice.className='action'
+ notice.style.cssText='position:fixed;top:12px;left:5%;width:90%;z-index:9999'
+ notice.textContent='Test kaydı başka bir sekmede değişti. Güncel kaydı aç.'
+ notice.onclick=()=>location.reload()
+ document.body.appendChild(notice)
+})
