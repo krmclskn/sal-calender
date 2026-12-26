@@ -193,9 +193,30 @@ section{margin-top:20px}
 .exploreEmpty{padding:28px 16px;text-align:center;border-radius:17px;background:#171717;color:#ccc}
 #explore .tab:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-width:360px){.exploreTitle .tab{padding:9px}.exploreTitle h2{font-size:22px}}
+
+.mcpCover{background:#91ebd5;color:#11182b;position:relative;overflow:hidden;isolation:isolate}
+.mcpCover svg{position:absolute;bottom:0;right:0;width:95%;z-index:-1}
+.mcpCover .title{font-size:15cqw}
+#lesson .mcpCover{height:175px;border-radius:18px}
+#lesson .mcpCover svg{width:275px;max-width:85%;right:-5px;bottom:-20px}
+#lesson .mcpCover strong{position:absolute;top:13px;left:17px;font:700 27px monospace}
+#lesson.mcp{overflow-wrap:anywhere}
+#lesson.mcp .check{gap:12px;line-height:1.36}
+#lesson.mcp .copy div{white-space:pre-wrap;overflow-wrap:anywhere}
+#lesson.mcp .begin{background:#91ebd5}
+#lesson.mcp .resources{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#lesson.mcp .resources a{background:#222224;border-radius:24px;padding:10px 15px;font-weight:bold;font-size:14px;text-decoration:none}
+#lesson.mcp .check.yes{background:#c6ee99;color:#111}
+#lesson.mcp .jump[aria-current]{color:#91ebd5}
+#lesson.mcp .rail{gap:2px}
+#lesson.mcp .jump{border-bottom:1px solid #333}
+#lesson.mcp .flow{border-left:3px solid #91ebd5;padding-left:14px}
+#lesson.mcp .k{color:#91ebd5}
+#lesson.mcp .gbar button{white-space:nowrap}
+#lesson.mcp .gbar b{font-size:13px}
 </style>
 <main></main><dialog></dialog>
-<script src="/supabase.js"></script><script src="/qrcode.min.js"></script><script>const SB_URL="https://ybtqtybsmxijfpsvjfbl.supabase.co",SB_KEY="sb_publishable_4Pdm-Cx6tYcFR07dlxVSQQ_ZgVYmq-e";
+<script src="/mcp/series.js"></script><script src="/supabase.js"></script><script src="/qrcode.min.js"></script><script>const SB_URL="https://ybtqtybsmxijfpsvjfbl.supabase.co",SB_KEY="sb_publishable_4Pdm-Cx6tYcFR07dlxVSQQ_ZgVYmq-e";
 
 const paths={
 home:'M3 10L12 3 21 10V21H14V14H10V21H3Z',
@@ -380,7 +401,7 @@ const exploreGroups=[
    ['Üretim ekipleri',[10]]
  ]},
  {title:'OYNA', sections:[
-   ['Special Games',['signal']],
+   ['Spatial Games',['signal']],
    ['İki kişilik oyunlar',[]],
    ['Between',['between']],
    ['Deneysel seriler',[11,2]]
@@ -389,7 +410,7 @@ const exploreGroups=[
 let exploreGroup=0, exploreSection=-1, joinedOnly=false
 const lessonTopics=['Tümü','Üretkenlik','Yazılım','Araştırma','Medya']
 function exploreCard(key){
- if(key==='lessons')return cwCard()+ccCard()+scienceCard()+cutCard()+videoCard()
+ if(key==='lessons')return cwCard()+ccCard()+scienceCard()+cutCard()+videoCard()+mcpCard()
  if(key==='between')return pulse()
  if(key==='signal')return signalCard()
  const item=catalog[key]
@@ -775,7 +796,7 @@ function listClubs(term){
 }
 
 
-const spatialWidget=()=>`<button class="clubBar spatial" onclick="openGames()"><strong>Special Games</strong><span aria-hidden="true"><svg viewBox="0 0 100 32" fill="currentColor"><path fill="#c2afff" d="M4 6h4V2h5v5h8V2h5v4h-3v4h5v4h4v11h-5v-6h-3v6H10v-6H7v6H2V14h4v-4h4V6zm6 8v4h4v-4zm10 0v4h4v-4z" fill-rule="evenodd"/><path fill="#ff7953" d="M38 8h4V4h8v4h4v4h4V8h4V4h8v4h4v11h-5v4h-5v4h-5v4h-6v-4h-5v-4h-5v-4h-5z" transform="translate(5 2) scale(.86)"/><path fill="#cdf88f" d="M81 2h10v5h5v5h4v17h-5v-4h-5v4h-7v-4h-5v4h-5V12h4V7h4zm-2 10v6h4v-6zm10 0v6h4v-6z" fill-rule="evenodd"/></svg></span>${icon('arrow')}</button>`
+const spatialWidget=()=>`<button class="clubBar spatial" onclick="openGames()"><strong>Spatial Games</strong><span aria-hidden="true"><svg viewBox="0 0 100 32" fill="currentColor"><path fill="#c2afff" d="M4 6h4V2h5v5h8V2h5v4h-3v4h5v4h4v11h-5v-6h-3v6H10v-6H7v6H2V14h4v-4h4V6zm6 8v4h4v-4zm10 0v4h4v-4z" fill-rule="evenodd"/><path fill="#ff7953" d="M38 8h4V4h8v4h4v4h4V8h4V4h8v4h4v11h-5v4h-5v4h-5v4h-6v-4h-5v-4h-5v-4h-5z" transform="translate(5 2) scale(.86)"/><path fill="#cdf88f" d="M81 2h10v5h5v5h4v17h-5v-4h-5v4h-7v-4h-5v4h-5V12h4V7h4zm-2 10v6h4v-6zm10 0v6h4v-6z" fill-rule="evenodd"/></svg></span>${icon('arrow')}</button>`
 function signalCard(){
  let label='Oyna'
  try{const s=JSON.parse(localStorage['sal-son-sinyal-v1']||'{}');label=s.game?'Devam et':s.ends?.length?'Tekrar oyna':label}catch{}
@@ -784,7 +805,7 @@ function signalCard(){
 function openGames(){
  homeY=scrollY
  if(location.hash!=='#spatial-games')history.pushState({games:true},'','#spatial-games')
- main.innerHTML=`<div id="games"><header><button class="clubBack" aria-label="Ana sayfaya dön" onclick="leaveGames()">←</button></header><h1>Special Games</h1><div class="grid">${signalCard()}</div></div>`
+ main.innerHTML=`<div id="games"><header><button class="clubBack" aria-label="Ana sayfaya dön" onclick="leaveGames()">←</button></header><h1>Spatial Games</h1><div class="grid">${signalCard()}</div></div>`
  scrollTo(0,0)
 }
 function leaveGames(){
