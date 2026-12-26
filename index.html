@@ -361,7 +361,7 @@ function widgets(i){
  <span class="row kicker">${state.pending[i]?'Onayda':state.done[i]?'Tamamlandı':'Devam et'}${icon('arrow')}</span>
  <b>${escapeText(catalog[i][0])}</b>
  ${i==0?dots(progress)+'<small>'+progress+' / 7 sabah</small>':'<small>'+escapeText(catalog[i][2])+'</small>'}</button>
- <button class="widget date" onclick="location.href='/takvim'">
+ <button class="widget date" onclick="if(inLab)schedule();else location.href='/takvim'">
  <span class="row kicker"><span>${icon('calendar')} Takvim</span>${icon('arrow')}</span>
  <b>${now.getDate()} ${monthName(now)}</b>
  <span class="week">${week.map((date,i)=>`<span>${dayNames[i][0]}<em class="${i===todayIndex?'chosen':''}">${date.getDate()}</em></span>`).join('')}</span></button></div>`
@@ -431,9 +431,10 @@ function render(){
  let current=Object.keys(state.active).find(k=>!state.pending[k])??Object.keys(state.pending)[0]??'0'
  if(previewEnabled)head+=inLab?`<button class="box" style="display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid #ff9469;margin-bottom:16px" onclick="labPanel()"><b class="orange">Test paneli ↗</b><small>${roles[db.role]} · ${sumLab('points')} puan · ${db.strict?'Gerçek kurallar':'Hepsi açık'}</small></button>`:'<button class="action" onclick="signIn()">Giriş yap · Yerel önizleme</button>'
  main.innerHTML=head+(page===4?profile():`
- <div class="top">${ticket()}${widgets(current)}${clubWidget()}${spatialWidget()}</div>
+ <div class="top">${ticket()}${inLab?pilotHome():""}${widgets(current)}${clubWidget()}${spatialWidget()}</div>
  <section id="explore" aria-label="Keşfet">${exploreHTML()}</section>`)
 
+ if(inLab)main.insertAdjacentHTML("beforeend",pilotMenu())
  draw()
 }
 function show(title,body){
@@ -757,11 +758,12 @@ function toggleClub(id){
 }
 
 function openClubs(){
+ modal.close()
  fetchFav();homeY=scrollY
  if(location.hash!=="#topluluklar")history.pushState({clubs:true},'','#topluluklar')
  main.innerHTML=`<div id="directory"><header><button class="clubBack" aria-label="Ana sayfaya dön" onclick="history.back()">←</button><button id="favOnly" onclick="onlyFav=!onlyFav;refreshList()">♡ Favoriler</button></header>
  <div class="dirTitle"><h1>Topluluklar</h1><span id="counter" aria-live="polite"></span></div>
- <div class="finder"><label><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" placeholder="Kulüp ara" aria-label="Kulüp ara" oninput="listClubs(this.value)"></label>
+ ${inLab?lineup():""}<div class="finder"><label><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" placeholder="Kulüp ara" aria-label="Kulüp ara" oninput="listClubs(this.value)"></label>
  <div id="clubFilters"></div></div>
  <div id="results"></div><a class="source" href="https://ogrencifaaliyetleri.itu.edu.tr/clubs" target="_blank" rel="noopener">İTÜ kulüp dizini ↗</a></div>`
  listClubs('');scrollTo(0,0)
@@ -1111,5 +1113,7 @@ function openCowork(){
  cwPaint();scrollTo(0,0)
 }
 
-start().then(()=>{if(previewEnabled&&!inLab&&!location.hash)signIn();if(location.hash==="#topluluklar")openClubs();if(location.hash==="#spatial-games")openGames()})
+if(inLab)initEvents()
+start().then(()=>{if(inLab){const params=new URLSearchParams(location.search),id=Number(params.get('event'));if(params.has('pin')&&db.events[id])sessionView(id,checkIn(id,db.id,params.get('pin')))}
+if(previewEnabled&&!inLab&&!location.hash)signIn();if(location.hash==="#topluluklar")openClubs();if(location.hash==="#spatial-games")openGames()})
 </script></html>
