@@ -2,3 +2,4 @@ const inLab=previewEnabled&&testing
 const freeLab=inLab&&!db.strict
 const salStore=inLab?sandboxStore:localStorage
 if(inLab)document.write('<link rel="stylesheet" href="/pilot.css"><script src="/community.js"><\/script>')
+if(inLab)document.write('<script src="/journeys.js"><\/script>')

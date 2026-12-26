@@ -59,6 +59,7 @@ function labRPC(name,{op,args={},payload}){
  }
  const q=args.quest,entry=db.entries[q],stamp=()=>db.base+sumLab('stamps')
  function complete(x){
+ if(programs[x.quest-12])return approveStep(x)
  x.status='done';x.approved=new Date().toISOString()
  const item=catalog[x.quest]
  record('q'+x.quest,item[0],db.rates.task,item[3])
@@ -76,7 +77,7 @@ function labRPC(name,{op,args={},payload}){
  if(admin&&op==='publish')db.custom.push(args.spec)
  if(admin&&['approve','return'].includes(op)){
  const x=Object.values(db.entries).find(x=>x.revision===args.revision&&x.status==='pending')
- if(x){if(op==='approve')complete(x);else{x.status='active';if(!x.quest)db.logs.pop()}}
+ if(x){if(op==='approve')complete(x);else{x.status='active';x.feedback=args.feedback||'Teslim ölçütünü örnekle karşılaştır.';if(!x.quest)db.logs.pop()}}
  }
  if(op==='issue'){db.qr={token:crypto.randomUUID(),expires:Date.now()+120000};persist();return {data:db.qr.token}}
  if(['stamp','redeem'].includes(op)){
@@ -86,7 +87,7 @@ function labRPC(name,{op,args={},payload}){
  }
  persist()
  const entries=Object.values(db.entries)
- return {data:{admin,cashier,total:stamp(),used:db.used,entries,custom:db.custom,logs:db.logs,queue:entries.filter(x=>x.status==='pending')}}
+ return {data:{admin,cashier,total:stamp(),used:db.used,entries,custom:[...programs.map(specFor),...db.custom],logs:db.logs,queue:entries.filter(x=>x.status==='pending')}}
 }
 const localClient={auth:{getSession:()=>({data:{session:testing?{user:{id:db.id,email:'Test üyesi'}}:null}}),signOut:async()=>{db.login=false;persist()}},rpc:labRPC}
 function again(q){

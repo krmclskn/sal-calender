@@ -277,7 +277,7 @@ async function cash(op,token){
 function profile(){
  if(!account)return '<button class="action" onclick="signIn()">Giriş yap veya hesap oluştur</button>'
  return `<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}${betweenLinks()}${inLab?labProgress():""}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
- ${state.admin?'<button class="action" onclick="builder()">Quest oluştur</button>'+state.queue.map(item=>`<div class="box">${escapeText(catalog[item.quest][0])}<p>${escapeText(item.note)}</p><button class="action" onclick="run('approve',{revision:'${item.revision}'})">Onayla</button><button class="action" onclick="run('return',{revision:'${item.revision}'})">Düzeltme iste</button></div>`).join(''):''}
+ ${state.admin?'<button class="action" onclick="builder()">Quest oluştur</button>'+state.queue.map(item=>`<div class="box">${escapeText(catalog[item.quest][0])}<p>${escapeText(item.note)}</p><button class="action" onclick="run('approve',{revision:'${item.revision}'})">Onayla</button><button class="action" onclick="run('return',{feedback:inLab?prompt('Düzeltme notu'):'',revision:'${item.revision}'})">Düzeltme iste</button></div>`).join(''):''}
  <button class="action" onclick="client.auth.signOut().then(()=>location.reload())">Çıkış yap</button>`
 }
 async function start(){
@@ -388,9 +388,19 @@ const exploreGroups=[
    ['Deneysel seriler',[11,2]]
  ]}
 ]
+if(inLab){
+ const [kat,uret]=exploreGroups
+ kat.sections[1][1].push('invites')
+ uret.sections[0][1].push(16,17,18,19,20,21,22)
+ uret.sections[1][1]=['hub',12,16,17,18,19]
+ uret.sections[2][1].push(12,13,14,15)
+}
 let exploreGroup=0, exploreSection=-1, joinedOnly=false
 const lessonTopics=['Tümü','Üretkenlik','Yazılım','Araştırma','Medya']
 function exploreCard(key){
+ if(key==='invites')return '<div style="grid-column:1/-1">'+eventList(-1,true)+'</div>'
+ if(key==='hub')return '<button class="card" onclick="hub(0)"><div class="poster" style="background:#ff9265;padding:12%"><span class="hamMark" style="width:100%"></span><p style="color:black">Masa → Ekip → Adım</p></div>Topluluk ↗</button>'
+ if(inLab&&key>=12&&key<=15&&!['Tümü','Katıldıklarım'].includes(filter)&&filter!==['Üretkenlik','Araştırma','Medya','Yazılım'][key-12])return ''
  if(key==='lessons')return cwCard()+ccCard()+scienceCard()+cutCard()+videoCard()+mcpCards()
  if(key==='between')return pulse()
  if(key==='signal')return signalCard()
@@ -402,7 +412,7 @@ function exploreHTML(){
  const current=sections[exploreSection]
  const keys=joinedOnly?['lessons','between',...catalog.map((_,i)=>i).filter(i=>state.active[i])]:
    current?current[1]:sections.flatMap(s=>s[1])
- const cards=keys.map(exploreCard).join('')
+ const cards=[...new Set(keys)].map(exploreCard).join('')
  const chip=(title,active,id)=>`<button type="button" data-pick="${id}" class="tab ${active?'selected':''}" aria-pressed="${active}">${title}</button>`
  return `<div class="row exploreTitle"><h2>Keşfet</h2><div class="row">
  ${chip('Katıldıklarım',joinedOnly,'joined')}<button class="tab" onclick="routeMap()">Rotalar ↗</button></div></div>
@@ -446,6 +456,7 @@ function routeMap(){
  show('Quest rotaları', ['Sabahından sergiye','Masadan projeye','Sahneden atölyeye'].map((title,k)=>`<p>${title}</p>`+catalog.slice(k*4,k*4+4).map((q,j)=>`<button class="box" onclick="detail(${4*k+j})">${state.done[4*k+j]?'✓':'↓'} &nbsp; ${q[0]}</button>`).join('')).join(''))
 }
 function detail(i){
+ if(inLab&&programs[i-12])return journey(i)
  const [name,type,time,reward,next,story,steps,ask]=catalog[i]
  let previous=catalog.findIndex(q=>q[4]===i)
  let content=`<div class="row"><div class="hero">${poster(i)}</div><div style="flex:1"><h2>${escapeText(name)}</h2><p>${type} · ${escapeText(time)}<br>${reward?'+'+reward+' damga':'Damgasız'}</p></div></div><p>${escapeText(story)}</p>`
@@ -1113,7 +1124,7 @@ function openCowork(){
  cwPaint();scrollTo(0,0)
 }
 
-if(inLab)initEvents()
+if(inLab){initEvents();catalog.push(...programs.map(specFor))}
 start().then(()=>{if(inLab){const params=new URLSearchParams(location.search),id=Number(params.get('event'));if(params.has('pin')&&db.events[id])sessionView(id,checkIn(id,db.id,params.get('pin')))}
 if(previewEnabled&&!inLab&&!location.hash)signIn();if(location.hash==="#topluluklar")openClubs();if(location.hash==="#spatial-games")openGames()})
 </script></html>
