@@ -5,7 +5,7 @@ const weekQuestions=[
  ['Hangi işte ekip arkadaşı arıyorsun?','Yazılım|Tasarım|Araştırma|İçerik|Aramıyorum','Ekip buluşmalarını planlamak için.'],
  ['Atölye sana en çok ne zaman uyar?','Sabah|Öğlen|Akşam','Atölye saatlerini seçmek için.'],
  ['Bu ay hangi topluluğun masasına oturmak isterdin?',teamNames.slice(0,4).join('|'),'Açık masalara yer ayırmak için.'],
- ['Hiç yapmadığın ama denemek istediğin şey ne?','Oyun tasarımı|Kavurma|Prototip|Sahne','Başlangıç eğitimlerini seçmek için.']
+ ['İlk kez neyi denemek istersin?','Oyun|Kavurma|Prototip|Sahne','Başlangıç eğitimlerini seçmek için.']
 ]
 function dailyData(){
  const key=today()
@@ -35,14 +35,6 @@ function answerHistory(){
  show('Yanıtlarım',`<p>Yalnızca sen görebilirsin. Yanıtı silince aynı gün ikinci bir puan verilmez.</p>
  <label><input type="checkbox" ${db.opt?'checked':''} onchange="db.opt=this.checked;persist()"> Yanıtlarımı bana öneri sunmak için kullan</label>
  ${Object.entries(db.answers||{}).map(([k,x])=>`<p>${k} · ${safe(x.q)}<br>${safe(x.value)}</p>${btn('Yanıtı sil',"removeDay('"+k+"')")}`).join('')||'<p>Henüz yanıtın yok.</p>'}`)
-}
-function questionCard(){
- const [q,s,why]=dailyData(),key=today(),a=db.answers[key],first=!Object.keys(db.ledger).some(k=>k.startsWith('day'))
- return `<div class="box"><small class="orange">GÜNÜN SORUSU · ${formatDay(key)} · ÖRNEK</small>
- <h3>${safe(q)}</h3>${a?`<p>Yanıtın · ${safe(a.value)}</p><details open><summary>Sonucu gör</summary>${totals()}</details>${freeLab?btn('Yeniden başlat',"removeDay('"+key+"',true)") :''}`:db.skip===key?btn('Soruyu aç','db.skip=null;saveView()'):`<div style="display:flex;gap:7px;flex-wrap:wrap">${s.split('|').map((x,i)=>btn(safe(x),'answerDay('+i+')','pill')).join('')}</div><p>${db.ledger['day'+key]?'Bugünkü puan kaydedildi.':'+'+(first?db.rates.first:db.rates.daily)+' kişisel puan'} · ${btn('Bugün geç',"db.skip=today();saveView()",'pill')}</p>`}
- <details><summary>Neden soruyoruz?</summary><p>${safe(why)} Kişisel yanıtın gizli kalır.</p></details>
- <details><summary>Yanıtlarınızla ne değişti?</summary><p>Bu hafta · Örnek. Tek başına gelenler için Fikir Masası’na bir tanışma turu ekledik.</p></details>
- ${btn('Yanıtlarım ve izinler','answerHistory()','pill')}</div>`
 }
 function starter(){
  show('İlk masanı aç',`<p>${sumLab('points')} kişisel puan · Başlangıç görevlerinden toplam 10 puan kazanabilirsin.</p>

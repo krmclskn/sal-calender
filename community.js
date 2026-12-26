@@ -160,13 +160,6 @@ function sessionView(i,message=''){
  refresh();labTimer=setInterval(refresh,1000)
  }
 }
-function pilotHome(){
- const mine=db.events.findIndex(e=>!e.past&&e.status==='Onaylandı'&&(e.res.includes(db.id)||e.host===db.id||db.role===1))
- return '<div class="pilot">'+(typeof questionCard==='function'?questionCard():'')+(mine>=0?btn(safe(db.events[mine].title)+' · '+(eventPhase(db.events[mine])===1?(db.role===1?'Kodu göster':'Kodu gir'):'Etkinliğim'),'sessionView('+mine+')'):'')+(eventList(-1,true)?'<h2>Katılabileceğin etkinlikler</h2>'+eventList(-1,true):'')+(typeof ongoing==='function'?ongoing():'')+'</div>'
-}
-function pilotMenu(){
- return '<nav class="salMenu">'+btn('Kart','go(0)','')+btn('Takvim','schedule()','')+btn('Keşfet',"go(0);document.getElementById('explore').scrollIntoView()",'')+btn('Topluluklar','openClubs()','')+'</nav>'
-}
 function eventPhase(e,now=Date.now()){
  const start=Date.parse(e.date+'T'+e.start+':00+03:00')
  const end=Date.parse(e.date+'T'+e.end+':00+03:00')

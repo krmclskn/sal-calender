@@ -5,3 +5,4 @@ if(inLab)document.write('<link rel="stylesheet" href="/pilot.css"><script src="/
 if(inLab)document.write('<script src="/journeys.js"><\/script>')
 if(inLab)document.write('<script src="/daily.js"><\/script>')
 if(inLab)document.write('<script src="/competitions.js"><\/script>')
+if(inLab)document.write('<script src="/home.js"><\/script>')
