@@ -55,7 +55,7 @@ main{flex-direction:row;height:100vh;height:100dvh}
 <header><a href="/#spatial-games" style="color:inherit;text-decoration:none;font-size:14px;padding:10px 0">← Oyunlar</a><span id="hud"></span><button id="audioBtn" aria-label="Ses" onclick="toggleSound()"></button></header></div>
 <section id="panel"><div class="row"><span id="tag"></span><button id="journal" onclick="notes()">Kayıtlar ↗</button></div><div id="story" aria-live="polite"></div><div id="actions"></div></section></main>
 <dialog id="book"></dialog>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script><script >function forest(canvas){
+<script src="/environment.js"></script><script src="/storage.js"></script><script src="/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script><script >function forest(canvas){
 const T=THREE, V=T.Vector3, sin=Math.sin,cos=Math.cos,pi=Math.PI
 let R=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'low-power'}),cam=new T.PerspectiveCamera(55,1,.08,90),world,seed,sceneID,clock=0,sway=0,target=0,enter=0,lights=[],drops,flies,water
 const rt=new T.WebGLRenderTarget(2,2),screen=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -291,9 +291,9 @@ function soundIcon(){$('audioBtn').innerHTML='<svg viewBox="0 0 24 24" stroke="c
 soundIcon()
 const key='sal-son-sinyal-v1'
 let saved={}
-try{saved=JSON.parse(localStorage[key]||'{}')}catch{}
+try{saved=JSON.parse(salStore[key]||'{}')}catch{}
 let endings=saved.ends||[],path=[],memo=[],id='start',save=saved.game,step=0
-function store(){try{localStorage[key]=JSON.stringify({ends:endings,game:save})}catch{}}
+function store(){try{salStore[key]=JSON.stringify({ends:endings,game:save})}catch{}}
 const has=x=>path.includes(x)
 function rhythm(){[0,.24,.94].forEach(t=>tone(740,.13,t,.13,'triangle'))}
 function cue(){

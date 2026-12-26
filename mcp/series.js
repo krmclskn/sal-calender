@@ -72,13 +72,14 @@ const mcpSeries = [
   outline:['Node.js ve resmî MCP SDK kurulumu','Araç şeması ve sunucu kodu','stdio üzerinden istemci bağlantısı','Geçerli çağrı, hatalı girdi ve otomatik testler']
  }
 ]
+if(freeLab)demoCourse(mcpSeries)
 const mcpLock='<svg class="mcpLock" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="14" height="9" rx="2"/><path d="M6 9V6a4 4 0 1 1 8 0v3"/></svg>'
 let mcpCurrent=0
 const mcpStore=mcpSeries.map(({steps},i)=>{
  if(!steps)return null
  const state={done:[],place:0,joined:false,memo:''}
  try{
-  const saved=JSON.parse(localStorage.getItem('salMcpSeries2-'+i)||'{}')
+  const saved=JSON.parse(salStore.getItem('salMcpSeries2-'+i)||'{}')
   const valid=n=>Number.isInteger(n)&&n>=0&&n<steps.length
   if(Array.isArray(saved.done))state.done=[...new Set(saved.done.filter(valid))]
   if(valid(saved.place))state.place=saved.place
@@ -88,7 +89,7 @@ const mcpStore=mcpSeries.map(({steps},i)=>{
  return state
 })
 function mcpSave(){
- try{localStorage.setItem('salMcpSeries2-'+mcpCurrent,JSON.stringify(mcpStore[mcpCurrent]))}
+ try{salStore.setItem('salMcpSeries2-'+mcpCurrent,JSON.stringify(mcpStore[mcpCurrent]))}
  catch{document.getElementById('mcpStorage').textContent='İlerleme bu tarayıcıda saklanamadı.'}
 }
 function mcpCards(){
@@ -180,7 +181,7 @@ function openMcp(i){
   <h2>Ders planı</h2>${s.outline.map((t,j)=>'<p>0'+(j+1)+' · '+t+'</p>').join('')}
   <button class="nextMcp" onclick="openMcp(1)">← MCP 2 · Araç çağrısı</button>${credit}</div>`
  }else{
-  const next=mcpSeries[i+1]
+  const next=mcpSeries[i+1]||{name:"Seriyi tekrar et"}
   main.innerHTML=intro+`<button class="begin" onclick="mcpJump(mcpStore[mcpCurrent].place)"></button>
   <small id="mcpStorage">Alıştırmalar tarayıcıda çalışır. İlerlemen ve notun bu cihazda saklanır.</small>
   <details id="gIndex"><summary>${s.steps.length} adımda ne öğreneceksin?</summary>${s.steps.map((_,j)=>`<button class="jump" onclick="mcpJump(${j})"></button>`).join('')}</details>
@@ -189,7 +190,7 @@ function openMcp(i){
   <h2>İleri okumalar</h2>${s.refs.map(([name,url])=>`<p><a target="_blank" rel="noopener noreferrer" href="${url}">${name} ↗</a></p>`).join('')}
   <label for="gMemo" class="k">ÇALIŞMA NOTUM</label><textarea id="gMemo" placeholder="Bu derste neyi denedin?" oninput="mcpStore[mcpCurrent].memo=this.value;mcpSave()"></textarea>
   <div class="finish" hidden><h2>MCP ${i+1} tamamlandı.</h2><button class="restartPhoto" onclick="mcpReset()">↻ Baştan başla</button></div>
-  <button class="nextMcp" onclick="openMcp(${i+1})">${next.locked?mcpLock+' ':''}MCP ${i+2} · ${next.name}${next.locked?' · Önizle':''} →</button>${credit}</div>`
+  <button class="nextMcp" onclick="openMcp(${(i+1)%3})">${next.locked?mcpLock+' ':''}MCP ${(i+1)%3+1} · ${next.name}${next.locked?' · Önizle':''} →</button>${credit}</div>`
   document.getElementById('gMemo').value=p.memo
   if(i===1)mcpSim()
   mcpPaint()
