@@ -102,7 +102,17 @@ assert.equal(listings().length,openTeams.length)
 globalThis.confirm=()=>true
 teamDecision(0,0,'removed')
 assert.deepEqual(Object.keys(listings()[0].roles),['Tasarım'])
-console.log('Hamle team management OK')
+for(let c=0;c<4;c++){
+ db.role=5+c
+ assert.ok(canEditClub(c))
+ assert.equal(canEditClub((c+1)%4),false)
+ assert.ok(action('publish',{spec:['test','Görev','5 dk',0,0,'','','',c]}).data)
+ assert.ok(action('publish',{spec:['test','Görev','5 dk',0,0,'','','',(c+1)%4]}).error)
+}
+db.role=0
+assert.equal(canEditClub(0),false)
+assert.equal(canEditClub(-5),false)
+console.log('Hamle team management and club permissions OK')
 console.log('Fokus, Deneyim, contribution, refund, review, daily flow OK')
 console.log('5-step course, duplicate awards, capacity, time, stamp, gift, reset OK')
 `,mock)

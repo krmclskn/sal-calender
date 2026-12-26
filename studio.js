@@ -9,6 +9,10 @@ function motif(n){
  return `<svg class="motif" aria-hidden="true" viewBox="0 0 100 100" fill="currentColor">${art[n]}</svg>`
 }
 function cover(e,tiny=false){
+ if(!e.art&&e.title===clubsLive[e.c]?.[3]){
+ if(!tiny)return sampleBill(e)
+ return '<span class="cover mini" style="background:center/cover url(/'+['fikir.png','coffee.jpg','games.jpg','code.jpg'][e.c]+')"></span>'
+ }
  const p=e.art||{},c=p.color??(e.c%6),photo=p.photo?.startsWith('data:image/jpeg;base64,')
  const title=e.title||'Etkinlik adı'
  return `<span class="cover pos${p.align||0} ${tiny?'mini':''}" style="background:${inks[c][0]};color:${inks[c][1]}">${photo?'<img alt="" src="'+safe(p.photo)+'">':motif(p.pattern??e.c%4)}${tiny?'':`<b style="font-size:${title.length>38?6.6:title.length>22?8.4:12}cqw;color:${photo||c>3?'white':'#090909'}">${safe(title)}</b><small>${formatDay(e.date)} · ${e.start}</small>`}</span>`
@@ -26,7 +30,7 @@ function directory(){
 }
 function activeRows(q){
  const norm=t=>t.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- document.getElementById('activeRows').innerHTML=clubsLive.map((v,c)=>({...clubStats(c),c})).sort((a,b)=>b.date.localeCompare(a.date)).filter(x=>norm(teamNames[x.c]).includes(norm(q.trim()))).map(({all,count,c,total,date})=>btn(`<span class="emblem">${[ '<span class="hamMark"></span>',logo(3),'SG',logo(9)][c]}</span><span><strong>${teamNames[c]}</strong><small>${all.length} etkinlik · ${count} dış katılımcı · ${total} puan</small><small>${date?'Son etkinlik · '+formatDay(date):'Henüz etkinlik yok'}${db.follow.includes(c)?' · Takiptesin':''}</small></span>`,'hub('+c+')','communityRow')).join('')||'<p>Eşleşen aktif topluluk yok.</p>'
+ document.getElementById('activeRows').innerHTML=clubsLive.map((v,c)=>({...clubStats(c),c})).sort((a,b)=>b.date.localeCompare(a.date)).filter(x=>norm(teamNames[x.c]).includes(norm(q.trim()))).map(({all,count,c,total,date})=>btn(`<span class="emblem">${[ '<span class="hamMark"></span>',logo(3),'<img src="/spatial.jpg" alt="">',logo(9)][c]}</span><span><strong>${teamNames[c]}</strong><small>${all.length} etkinlik · ${count} dış katılımcı · ${total} puan</small><small>${date?'Son etkinlik · '+formatDay(date):'Henüz etkinlik yok'}${db.follow.includes(c)?' · Takiptesin':''}</small></span>`,'hub('+c+')','communityRow')).join('')||'<p>Eşleşen aktif topluluk yok.</p>'
 }
 const teamDemo=[['Tasarım','Ada','Birlikte ilk ekranı çizebiliriz.'],['Yazılım','Deniz','Çalışan bir demo hazırlayabiliriz.'],['Araştırma','Can','Üç kişiyle deneme planlayabiliriz.']]
 function hamleFlow(step){

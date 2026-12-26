@@ -109,6 +109,10 @@ function booking(open){
  const f=main.querySelector('.booking')
  f.art={color:open?3:2,pattern:open?1:3,align:0,...draft.art}
  for(const [k,v] of Object.entries(draft))if(f.elements.namedItem(k))f.elements.namedItem(k).value=v
+ if(db.role>=5){
+ f.c.value=db.role-5
+ for(const option of f.c.options)option.disabled=!option.selected
+ }
  const update=()=>{
  f.other.hidden=f.c.value!=='5';f.other.required=!f.other.hidden
  const data=Object.fromEntries(new FormData(f));data.art=f.art;renderArt(data)
@@ -119,6 +123,7 @@ function booking(open){
  f.oninput=ev=>{if(ev?.target?.type!=='file')update()};update()
 }
 function submitBooking(e){
+ if(db.role>=5&&!canEditClub(e.c))return 'Yalnızca kendi topluluğun için etkinlik açabilirsin.'
  e.host=db.id
  const issue=quality(e)
  if(issue)return issue

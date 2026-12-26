@@ -45,17 +45,21 @@ function clubStats(c){
 function lineup(){
  return '<section class="hub"><small>AKTİF TOPLULUKLAR · ÖRNEK</small><h2>Bu ay SAL’da</h2>'+clubsLive.map((v,c)=>({...clubStats(c),c})).sort((a,b)=>b.date.localeCompare(a.date)).map(({all,total,date,count,c})=>btn(`<strong>${teamNames[c]} ↗</strong><br>${all.length} etkinlik · ${count} dış katılımcı · ${total} puan<br>Son etkinlik · ${date?formatDay(date):'Henüz yok'}`,'hub('+c+')')).join('')+'</section>'
 }
+const canEditClub=c=>Number.isInteger(c)&&!!clubsLive[c]&&(db.role===3||db.role===5+c)
 function hub(c){
  const [name,type,desc,,,owner,,color]=clubsLive[c],{rows,all,total}=clubStats(c)
- const logo=c?safe(name):'<span class="hamMark" role="img" aria-label="Hamle"></span>'
+ const logo=c===2?'<img class="studioLogo" src="/spatial.jpg" alt="Spatial Games">':c?safe(name):'<span class="hamMark" role="img" aria-label="Hamle"></span>'
  modal.close();page=0
  main.innerHTML=`<div class="hub"><header>${btn('← Topluluklar','openClubs()','pill')}${btn('SAL','go(0)','pill')}</header>
  <div class="hubHero" style="background-color:${color}"><span class="heroArt">${motif(c)}</span><small class="tag">${type} · Örnek</small><h1>${logo}</h1><p>${desc}</p>
 
  ${btn(db.follow.includes(c)?'✓ Takip ediyorsun':'＋ Takip et','followHub('+c+')','pill')}</div>
  <details><summary>${total} Topluluk Puanı · Hareketler</summary>${rows.map(x=>`<p>${safe(x.label)} · +${x.score}</p>`).join('')}</details>
+ ${invitationRail(c)}
+ ${canEditClub(c)?btn("Bültene ekle","bulletinEditor("+c+")","action"):""}
+ ${bulletin(c)}
  ${c===0?`<div class="teamPaths">${btn('Ekibe katıl','teamBoard()','tab')}${btn('Fikir paylaş','projectForm()','tab')}</div>${ownerLink()}${teamShelf()}${db.hamle?hamleFlow():''}`:''}
- <h2>Açık davetler</h2>${eventList(c,true)||'<p>Yakında yeni davetler burada.</p>'}
+
  ${typeof courseList==='function'?courseList(c):''}
 
  ${db.custom.map((item,j)=>item[8]===c?btn(safe(item[0]),'detail('+(12+programs.length+j)+')'):'').join('')}
@@ -161,4 +165,52 @@ function pilotRoute(){
  if(route==='calendar')schedule()
  if(route==='competitions')show('Yarışmalar',[0,1,2].map(contestCard).join(''))
  if(route==='panel')labPanel()
+}
+
+function bulletin(c){
+ const posts=(db.posts||[]).map((p,i)=>({...p,i})).filter(p=>p.c===c).reverse()
+ if(!posts.length)return ''
+ return '<h2>Topluluk bülteni</h2>'+posts.map(p=>btn('<span>'+safe(p.title)+'</span><small>'+(p.answers?p.choice==null?'Test':'Yanıtlandı':'Duyuru')+'</small>','readPost('+p.i+')')).join('')
+}
+function bulletinEditor(c){
+ if(!canEditClub(c))return
+ show(clubsLive[c][0],'<p>Bültene ne eklemek istiyorsun?</p>'+
+ btn('Etkinlik · Deneyim','clubDraft('+c+',true)')+btn('Quest','clubDraft('+c+',false)')+
+ btn('Kısa test','postForm('+c+',true)')+btn('Duyuru','postForm('+c+',false)'))
+}
+function clubDraft(c,eventType){
+ if(!canEditClub(c))return
+ if(eventType){
+ booking(true)
+ const sel=main.querySelector('.booking select[name=c]')
+ sel.value=c;sel.dispatchEvent(new Event('input',{bubbles:true}))
+ }else{
+ builder()
+ const sel=modal.querySelector('select[name=community]');sel.value=c
+ for(const option of sel.options)option.disabled=!option.selected
+ }
+}
+function postForm(c,quiz){
+ if(!canEditClub(c))return
+ show(quiz?'Kısa test':'Duyuru',`<form onsubmit="publishPost(event,${c},${quiz})">
+ <label>Başlık<input required maxlength="56" name="headline"></label>
+ <label>${quiz?'Soru':'Metin'}<textarea required maxlength="600" name="body"></textarea></label>
+ ${quiz?'<label>A<input name="a" required maxlength="80"></label><label>B<input name="b" required maxlength="80"></label><label>Doğru cevap<select name="correct"><option value="0">A</option><option value="1">B</option></select></label>':''}
+ <button class="action">Bültende yayınla</button></form>`)
+}
+function publishPost(ev,c,quiz){
+ ev.preventDefault()
+ if(!canEditClub(c))return
+ const f=Object.fromEntries(new FormData(ev.target))
+ const p={c,title:f.headline.trim(),body:f.body.trim()}
+ if(quiz){p.answers=[f.a.trim(),f.b.trim()];p.correct=+f.correct}
+ if(!p.title||!p.body||p.answers?.some(a=>!a))return
+ db.posts??=[];db.posts.push(p);persist();hub(c)
+}
+function readPost(i,choice){
+ const p=db.posts[i]
+ if(p.answers&&p.choice==null&&[0,1].includes(choice)){p.choice=choice;persist();hub(p.c)}
+ const test=!p.answers?'':p.choice==null?p.answers.map((a,k)=>btn(safe(a),'readPost('+i+','+k+')')).join(''):
+ '<p>'+(p.choice===p.correct?'Doğru bildin · ':'Doğru cevap · ')+safe(p.answers[p.correct])+'</p>'
+ show(safe(p.title),'<p>'+safe(p.body)+'</p>'+test)
 }

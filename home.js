@@ -1,19 +1,22 @@
 function homeFlow(current){
  const focus=(label,title,meta,fn)=>btn(`<span class="row kicker">${label}${icon('arrow')}</span><b>${safe(title)}</b><small>${safe(meta)}</small>`,fn,'widget')
- const slot=db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&e.status==='Onaylandı'&&(db.time===1||db.time===4||e.date===today())&&eventPhase(e)!==2&&(db.role===1||e.host===db.id||e.res.includes(db.id)||e.visits.includes(db.id))).sort((a,b)=>a.e.start.localeCompare(b.e.start))[0]
+ const upcoming=db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&e.status==='Onaylandı'&&eventPhase(e)!==2&&(db.role===1||e.host===db.id||e.res.includes(db.id)||e.visits.includes(db.id))).sort((a,b)=>(a.e.date+a.e.start).localeCompare(b.e.date+b.e.start))
+ const slots=upcoming.filter(({e})=>db.time===1||db.time===4||e.date===today())
+ const later=!slots.length
+ if(later)slots.push(...upcoming)
  let first=''
- if(slot){
-  const {i,e}=slot
-  const label=eventPhase(e)!==1||!e.limit?'Bugün':db.role===1||e.host===db.id?'Kodu göster':e.visits.includes(db.id)?'Katıldın':'Kodu gir'
-  first=focus(label,e.title,e.start+' · '+e.venue,'sessionView('+i+')')
- }else if(!state.active[current]){
+ const agenda=slots.length?`<section class="agenda"><div class="row"><strong>${later?'Yaklaşanlar':'Bugün'} · ${slots.length}</strong>${btn('Takvim '+icon('arrow'),'schedule()','see')}</div><div class="planStrip">${slots.map(({e,i})=>{
+ const action=later?formatDay(e.date):eventPhase(e)!==1||!e.limit?e.venue:db.role===1||e.host===db.id?'Kodu göster':e.visits.includes(db.id)?'Katıldın':'Kodu gir'
+ return btn(`<small>${e.start} · ${safe(action)}</small><strong>${safe(e.title)}</strong>`,'sessionView('+i+')','planTile')
+ }).join('')}</div></section>`:''
+ if(!state.active[current]){
   const guide=Object.entries(guides).find(([k,[,n]])=>{const p=JSON.parse(db.kv[k]||'{}');return p.joined&&p.done.length<n})
   if(guide){
    const [k,[title,n,fn]]=guide
    first=focus('Devam et',title,JSON.parse(db.kv[k]).done.length+' / '+n+' adım',fn)
   }
  }
- return widgets(current,first)+questionCard()
+ return (agenda||widgets(current,first))+questionCard()
 }
 function questionInfo(){
  const [,,why]=dailyData(),day=today(),a=db.answers[day]
@@ -22,10 +25,11 @@ function questionInfo(){
  <details><summary>Yanıtlarınızla ne değişti?</summary><p>Örnek · Tek başına gelenler için Fikir Masası’na bir tanışma turu ekledik.</p></details>
  ${btn('Yanıtlarım ve izinler','answerHistory()')}${a&&freeLab?btn('Yeniden başlat',"removeDay('"+day+"',true)"):''}`)
 }
-function invitationRail(){
- const cards=db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&e.status==='Onaylandı'&&e.limit>0&&eventPhase(e)!==2).sort((a,b)=>(a.e.date+a.e.start).localeCompare(b.e.date+b.e.start)).map(({e,i})=>{
-  const brand=[`<span class="hamMark"></span>`,logo(3),'Spatial Games',logo(9)][e.c]||icon('calendar')
-  return btn(`<span class="row kicker"><span class="brand">${e.art?cover(e,true):brand}</span>${icon('arrow')}</span><b>${safe(e.title)}</b><small>${formatDay(e.date)} · ${e.start} · ${seats(e)}/${e.limit} dolu</small>`,'sessionView('+i+')','widget invite').replace('<button ','<button aria-label="'+safe(clubName(e))+' · '+safe(e.title)+' · '+formatDay(e.date)+' '+e.start+' · '+seats(e)+'/'+e.limit+' dolu" ')
+function invitationRail(club=-1){
+ const cards=db.events.map((e,i)=>({e,i})).filter(({e})=>(club<0||e.c===club)&&!e.past&&e.status==='Onaylandı'&&e.limit>0&&eventPhase(e)!==2).sort((a,b)=>(a.e.date+a.e.start).localeCompare(b.e.date+b.e.start)).map(({e,i})=>{
+ const poster=cover(e)
+ const status=e.res.includes(db.id)?'✓ Kayıtlısın':seats(e)>=e.limit?'Dolu':(e.limit-seats(e))+' yer kaldı'
+ return btn(poster+`<span class="row billMeta"><span>${safe(clubName(e))} · ${safe(e.venue)}</span><span>${status}</span></span>`,'sessionView('+i+')','billCard')
  }).join('')
  return cards?`<div class="shelf"><div class="row"><h3>Açık davetler</h3>${btn('Takvim '+icon('arrow'),'schedule()','see')}</div><div class="invites">${cards}</div></div>`:''
 }
@@ -105,7 +109,13 @@ function discovery(){
  const content=keys.map(card).join('')
  return `<div class="row"><h2>${name}</h2>${btn('← Keşfet','openShelf(-1)','tab')}</div>${topics}<div class="grid">${content||'<p>Henüz bir kayıt yok.</p>'}</div>`
  }
- return `<div class="row streamTitle"><h2>Keşfet</h2></div>
- <div class="quick">${btn('Açık ekipler','teamBoard()','tab')}${btn('Katıldıklarım','openShelf(-2)','tab')}${btn('Rotalar','routeMap()','tab')}${btn('Eğitimler','openShelf(3)','tab')}${btn('Yarışmalar','openShelf(5)','tab')}</div>
- ${invitationRail()}${teamShelf()}${shelves.map(row).join('')}`
+ const picks=[pulse(),signalCard(),cwCard(),exploreCard(21),prizePoster(0),exploreCard(13),exploreCard(17),ccCard(),prizePoster(1),exploreCard(22),scienceCard(),prizePoster(2)]
+ return invitationRail()+`<div class="row streamTitle"><h2>Keşfet</h2></div><div class="grid">${picks.join('')}</div>
+ ${row(shelves[3],3)}${row(shelves[0],0)}${row(shelves[1],1)}`
+}
+
+function sampleBill(e){
+ const brand=['<span class="hamMark" aria-label="Hamle"></span>',logo(3),'<img src="/spatial.jpg" alt="Spatial Games">',logo(9)][e.c]||''
+ const sample=!e.art&&e.title===clubsLive[e.c]?.[3]
+ return sample?`<span class="bill bill${e.c}"><span class="row"><span class="seal">${brand}</span><small>${formatDay(e.date)} · ${e.start}</small></span><span><b>${safe(e.title)}</b><small>${['Bir fikir bu masada doğar.','İki fincanı kör tadımda karşılaştır.','Son Sinyal’i tasarımcısıyla oyna.','Takıldığın kodu birlikte çözelim.'][e.c]}</small></span></span>`:''
 }

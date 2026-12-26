@@ -1,6 +1,6 @@
 // Local-only adapter. Never receives a remote session or calls the network.
 const labKey='sal:preview:1'
-const roles=['Üye','Etkinliği açan kişi','Kasa görevlisi','Yönetici','Jüri']
+const roles=['Üye','Etkinliği açan kişi','Kasa görevlisi','Yönetici','Jüri','Hamle yöneticisi','Kahve Kulübü yöneticisi','Spatial Games yöneticisi','ACM yöneticisi']
 const times=['Etkinlikten önce','Etkinlik saatinde','Bittikten sonra · +16 dk','Gerçek saat','Ek süre · +14 dk']
 const presets=['Yeni üye','8 damgalı üye','Eğitimi yarım kalan üye','Yarışmaya hazır üye','Fokus hakkı olan üye · 20 puan']
 const guides={
@@ -89,7 +89,10 @@ function labRPC(name,{op,args={},payload}){
  }else if(q===11)complete(entry)
  else entry.status='pending'
  }
- if(admin&&op==='publish')db.custom.push(args.spec)
+ if(op==='publish'){
+ if(!admin&&!canEditClub(args.spec[8]))return {error:true}
+ db.custom.push(args.spec)
+ }
  if(admin&&['approve','return'].includes(op)){
  const x=Object.values(db.entries).find(x=>x.revision===args.revision&&x.status==='pending')
  if(x){if(op==='approve')complete(x);else{x.status='active';x.feedback=args.feedback||'Teslim ölçütünü örnekle karşılaştır.';if(!x.quest)db.logs.pop()}}
