@@ -54,7 +54,7 @@ function hub(c){
 
  ${btn(db.follow.includes(c)?'✓ Takip ediyorsun':'＋ Takip et','followHub('+c+')','pill')}</div>
  <details><summary>${total} Topluluk Puanı · Hareketler</summary>${rows.map(x=>`<p>${safe(x.label)} · +${x.score}</p>`).join('')}</details>
- ${c===0?hamleFlow():''}
+ ${c===0?`<div class="teamPaths">${btn('Ekibe katıl','teamBoard()','tab')}${btn(db.hamle?'Masama dön':'Fikrim var',"document.getElementById('hamleFlow').scrollIntoView({behavior:'smooth'})",'tab')}</div>${teamShelf()}${hamleFlow()}`:''}
  <h2>Açık davetler</h2>${eventList(c,true)||'<p>Yakında yeni davetler burada.</p>'}
  ${typeof courseList==='function'?courseList(c):''}
 
@@ -155,6 +155,7 @@ function addExample(k){
 }
 function pilotRoute(){
  const route=new URLSearchParams(location.search).get('view')
+ if(route==='teams')teamBoard()
  if(route==='hamle')hub(0)
  if(route==='coffee')hub(1)
  if(route==='calendar')schedule()

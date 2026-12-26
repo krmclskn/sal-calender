@@ -164,3 +164,17 @@ dialog>.cover{width:min(200px,65%);margin:0 auto 16px}
 .cover.pos1 .motif{top:77%}
 .cover.pos0 .motif{top:46%}
 .cover.mini .motif{top:0}
+.teamPaths{display:flex;gap:8px;margin-top:15px}.teamPaths button{flex:1;font-weight:bold}.teamPaths button:first-child{background:var(--acid);color:#090909}
+.teamGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px}
+.teamCard{background:var(--tile);border-radius:17px;text-align:left;overflow:hidden;display:flex;flex-direction:column;min-height:44px}
+.tracks .teamCard{flex:0 0 min(78%,265px);scroll-snap-align:start}
+.teamArt{width:100%;position:relative;overflow:hidden;padding:17px 14px;min-height:100px;display:flex;align-items:flex-start}
+.teamArt strong{color:#090909;font-size:23px;letter-spacing:-1px;line-height:1;max-width:64%}
+.teamArt .motif{width:52%;height:auto;position:absolute;right:-13%;bottom:-38%}
+.teamCopy{flex:1;display:flex;flex-direction:column;padding:13px;line-height:1.35;gap:10px}
+.teamCopy small,.requestState b{color:var(--acid);font: bold 12px monospace}
+.teamCopy b{margin-top:auto;color:var(--lilac);font-size:14px}
+.teamBoard h1{font-size:34px;letter-spacing:-1.6px;margin:8px 0}.teamFilters{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}.teamFilters .selected{color:#090909;background:var(--lilac)}
+dialog .member input[type=radio]{margin:0;width:19px;height:19px;flex:none;accent-color:var(--acid)}
+dialog .member+label:not(.member){display:block;margin-top:18px}.requestState{overflow-wrap:anywhere;padding:14px 0}
+.teams .tracks{padding-bottom:6px}.teams h3{margin:0}.teamBoard header{margin-bottom:25px}

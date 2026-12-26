@@ -106,6 +106,6 @@ function discovery(){
  return `<div class="row"><h2>${name}</h2>${btn('← Keşfet','openShelf(-1)','tab')}</div>${topics}<div class="grid">${content||'<p>Henüz bir kayıt yok.</p>'}</div>`
  }
  return `<div class="row streamTitle"><h2>Keşfet</h2></div>
- <div class="quick">${btn('Katıldıklarım','openShelf(-2)','tab')}${btn('Rotalar','routeMap()','tab')}${btn('Eğitimler','openShelf(3)','tab')}${btn('Yarışmalar','openShelf(5)','tab')}</div>
- ${invitationRail()}${shelves.map(row).join('')}`
+ <div class="quick">${btn('Açık ekipler','teamBoard()','tab')}${btn('Katıldıklarım','openShelf(-2)','tab')}${btn('Rotalar','routeMap()','tab')}${btn('Eğitimler','openShelf(3)','tab')}${btn('Yarışmalar','openShelf(5)','tab')}</div>
+ ${invitationRail()}${teamShelf()}${shelves.map(row).join('')}`
 }
