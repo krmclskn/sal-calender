@@ -30,18 +30,25 @@ for(const [c,title,task,proof,sample] of [
 ])programs.push([c,title,[[title,15,'Not defteri',task,proof,sample]]])
 const specFor=([c,title,steps])=>[title,steps.length>1?'Eğitim':'Görev',steps.reduce((a,b)=>a+b[1],0)+' dk',0,0,steps[0][3],steps.map(x=>x[0]).join('|'),steps[0][4],c]
 function courseList(c){
- const block=type=>programs.map(([owner,t,s],j)=>owner===c&&(s.length>1)===type?btn(`<strong>${t} ↗</strong><br>${db.entries[j+12]?.history?.length||0}/${s.length} adım · ${specFor(programs[j])[2]}`,'detail('+(j+12)+')'):'').join('')
- return '<h2>Eğitimler</h2>'+block(true)+'<h2>Görevler</h2>'+block(false)
+ const cards=programs.flatMap(([owner,t,steps],j)=>{
+ if(owner!==c)return []
+ const q=j+12,count=db.entries[q]?.history?.length||0
+ return [btn(poster(q)+`<div class="row meta"><span>${count}/${steps.length} adım</span><span>${specFor(programs[j])[2]}</span></div>`,'detail('+q+')','card')]
+ })
+ if(c===0)cards.push(prizePoster(2))
+ return '<h2>Üret</h2><div class="grid">'+cards.join('')+'</div>'
 }
 function journey(q){
  const [c,title,steps]=programs[q-12],x=db.entries[q],history=x?.history||[],n=history.length,done=n===steps.length
  const [label,min,gear,action,proof,sample]=steps[Math.min(n,steps.length-1)]
- show(title,`<small class="orange">${teamNames[c]} · Örnek · ${n}/${steps.length}</small>
- ${steps.map(([name],i)=>`<p>${i<n?'✓':i===n?'→':freeLab?'○':'🔒'} ${name}${i<n?'<br>'+safe(history[i].note):''}</p>`).join('')}
+ show(title,`<small class="journeyTag">${teamNames[c]} · Örnek · ${n}/${steps.length}</small>
+ <div class="progressSteps">${steps.map((_,i)=>'<i class="'+(i<n?'passed':i===n?'here':'')+'"></i>').join('')}</div><details ${done?'open':''}><summary>Ders planı ve teslimler</summary>
+ ${steps.map(([name],i)=>`<p>${i<n?'✓':i===n?'→':freeLab?'○':'Kilitli ·'} ${name}${i<n?'<br>'+safe(history[i].note):''}</p>`).join('')}
+ </details>
  ${freeLab&&steps.length>1?'<details><summary>Tüm adımları incele</summary>'+steps.map(([name,time,materials,task,proof,sample])=>'<h3>'+name+'</h3><p>'+time+' dk · '+materials+'</p><p>'+task+'</p><p>Teslim · '+proof+'</p><p>Örnek · '+sample+'</p>').join('')+'</details>':''}
- ${done?'<h2>✓ Tamamlandı</h2>'+(q===13?btn('Yeni gelenlere demleme göster · Açık tadıma katıl','sessionView(1)'):'')+(freeLab?btn('Yeniden başlat','again('+q+')'):''):`<h2>${label}</h2><p>${min} dk · ${gear}</p><p>${action}</p>
+ ${done?'<h2>✓ Tamamlandı</h2>'+(q===13?btn('Yeni gelenlere demleme göster · Açık tadıma katıl','sessionView(1)'):'')+(freeLab?btn('Yeniden başlat','again('+q+')'):''):`<h2>${steps.length>1?label:""}</h2><p>${min} dk · ${gear}</p><p>${action}</p>
  ${c===3?btn('Claude Code rehberi ↗','modal.close();openCode()'):c===2&&steps.length===1?btn('Son Sinyal ↗',"location.href='/son-sinyal.html'"):''}
- <p><b>Teslim</b> · ${proof}</p><div class="box">Örnek teslim<br>${sample}</div><p>Onaylayan · ${clubsLive[c][5]} (örnek sorumlu)</p>
+ <p><b>Teslim</b> · ${proof}</p><details><summary>Örnek teslim</summary><p>${sample}</p></details><p>Onaylayan · ${clubsLive[c][5]} (örnek sorumlu)</p>
  ${!x?btn('Quest’e katıl','join('+q+')','action'):x.status==='pending'?'<p>Onay bekliyor · '+safe(x.note)+'</p>'+btn('Test paneli','labPanel()'):`<form onsubmit="submitQuest(event,${q})">${x.feedback?'<p>Düzeltme · '+safe(x.feedback)+'</p>':''}<textarea name="note" required maxlength="1500" placeholder="Teslimini yaz">${safe(x.draft||'')}</textarea><p id="error"></p><button class="action">Onaya gönder</button></form>`}`}
  ${btn(teamNames[c]+' ↗','hub('+c+')')}`)
  if(modal.querySelector('textarea'))modal.querySelector('textarea').oninput=e=>{x.draft=e.target.value;persist()}
@@ -53,9 +60,4 @@ function approveStep(x){
  if(x.history.length<steps.length){x.status='active';x.note='';return}
  x.status='done';x.approved=new Date().toISOString()
  record('q'+x.quest,title,db.rates[course?'course':'task'],0,c,db.rates[course?'clubCourse':'clubTask'])
-}
-function ongoing(){
- const item=Object.values(db.entries).find(x=>x.status!=='done')
- const guide=Object.entries(guides).find(([k,[,n]])=>{const s=JSON.parse(db.kv[k]||'{}');return s.joined&&s.done.length<n})
- return (item?btn('Devam et · '+safe(catalog[item.quest][0]),'detail('+item.quest+')'):'')+(guide?btn('Kaldığın yer · '+guide[1][0],guide[1][2]):'')+(typeof contestList==='function'?contestList(-1):'')
 }

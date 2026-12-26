@@ -4,7 +4,7 @@ function homeFlow(current){
  let first=''
  if(slot){
   const {i,e}=slot
-  const label=eventPhase(e)!==1||!e.limit?'Bugün':db.role===1?'Kodu göster':e.visits.includes(db.id)?'Katıldın':'Kodu gir'
+  const label=eventPhase(e)!==1||!e.limit?'Bugün':db.role===1||e.host===db.id?'Kodu göster':e.visits.includes(db.id)?'Katıldın':'Kodu gir'
   first=focus(label,e.title,e.start+' · '+e.venue,'sessionView('+i+')')
  }else if(!state.active[current]){
   const guide=Object.entries(guides).find(([k,[,n]])=>{const p=JSON.parse(db.kv[k]||'{}');return p.joined&&p.done.length<n})
@@ -15,15 +15,10 @@ function homeFlow(current){
  }
  return widgets(current,first)+questionCard()
 }
-function questionCard(){
- const [q,options]=dailyData(),a=db.answers[today()]
- if(a||db.skip===today())return btn(`<span>Günün sorusu</span><small>${a?'Sonucu gör':'Yanıtla'}</small>${icon('arrow')}`,'questionInfo()','clubBar answered')
- return `<div class="daily"><div class="row"><button onclick="questionInfo()">Günün sorusu <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4v1.4" stroke-width="1.6"/></svg></button><button onclick="db.skip=today();saveView()">Geç</button></div><strong>${safe(q)}</strong><div class="answers${options.split('|').some(x=>x.length>13)?' long':''}">${options.split('|').map((s,i)=>btn(safe(s),'answerDay('+i+');questionInfo()','tab')).join('')}</div></div>`
-}
 function questionInfo(){
- const [q,,why]=dailyData(),day=today(),a=db.answers[day]
- show('Günün sorusu',`<h3>${safe(q)}</h3>${a?'<p>Yanıtın · '+safe(a.value)+'</p>'+totals():db.skip===day?btn('Soruyu aç','db.skip=null;saveView();modal.close()','action'):''}
- <details ${a?'':'open'}><summary>Neden soruyoruz?</summary><p>${safe(why)} Yanıtın sana özel.</p></details>
+ const [,,why]=dailyData(),day=today(),a=db.answers[day]
+ show('Günün sorusu',`<p>İlk yanıtın günün puanını kazandırır. Diğer sorular isteğe bağlıdır.</p>
+ <details open><summary>Neden soruyoruz?</summary><p>${safe(why)} Diğer yanıtlar, izin verirsen etkinlik önerilerinde kullanılabilir.</p></details>
  <details><summary>Yanıtlarınızla ne değişti?</summary><p>Örnek · Tek başına gelenler için Fikir Masası’na bir tanışma turu ekledik.</p></details>
  ${btn('Yanıtlarım ve izinler','answerHistory()')}${a&&freeLab?btn('Yeniden başlat',"removeDay('"+day+"',true)"):''}`)
 }
@@ -32,7 +27,7 @@ function invitationRail(){
   const brand=[`<span class="hamMark"></span>`,logo(3),'Spatial Games',logo(9)][e.c]||icon('calendar')
   return btn(`<span class="row kicker"><span class="brand">${brand}</span>${icon('arrow')}</span><b>${safe(e.title)}</b><small>${formatDay(e.date)} · ${e.start} · ${seats(e)}/${e.limit} dolu</small>`,'sessionView('+i+')','widget invite').replace('<button ','<button aria-label="'+safe(clubName(e))+' · '+safe(e.title)+' · '+formatDay(e.date)+' '+e.start+' · '+seats(e)+'/'+e.limit+' dolu" ')
  }).join('')
- return cards?`<div class="shelf${exploreSection===-1?' mixed':''}"><div class="row"><h3>Açık davetler</h3>${btn('Takvim '+icon('arrow'),'schedule()','see')}</div><div class="invites">${cards}</div></div>`:''
+ return cards?`<div class="shelf"><div class="row"><h3>Açık davetler</h3>${btn('Takvim '+icon('arrow'),'schedule()','see')}</div><div class="invites">${cards}</div></div>`:''
 }
 function prizePoster(i){
  const title=competitions[i][0]
@@ -41,4 +36,76 @@ function prizePoster(i){
  Array.from({length:9},(_,n)=>`<circle cx="${42+n%3*38}" cy="${17+Math.floor(n/3)*35}" r="14" fill="${n===8?'none':'currentColor'}" stroke="currentColor" stroke-width="3"/>`).join(''),
  Array.from({length:7},(_,n)=>`<rect x="${n*24-3}" y="${92-n*14}" width="24" height="110" fill="currentColor"/>`).join('')
  ][i]}</svg><div class="title">${title}</div><span class="badge">Yarışma</span></div><div class="row meta">${db.apps?.[i]?.status||'Son gün · '+formatDay(db.deadlines?.[i]||dayOffset(21+i*7))}${icon('arrow')}</div>`,'contest('+i+')','card')
+}
+const extras=[
+ ['Nasıl öğrenmeyi seversin?','İzleyerek|Deneyerek|Birlikte'],
+ ['Bir masada hangi rol sana yakın?','Anlatırım|Dinlerim|Denerim'],
+ ['Yeni bir işe nasıl başlarsın?','Planlarım|Denerim|Sorarak'],
+ ['En iyi nerede odaklanırsın?','Sessiz yerde|Kafede|Açık havada']
+]
+function questionCard(){
+ const [first,choices]=dailyData(),d=today(),step=db.answers[d]?1+(db.followups?.[d]?.length||0):0
+ if(step>=3||db.skip===d)return '<div class="daily doneToday" role="status">Bugünlük bu kadar.</div>'
+ const [q,s]=step?extras[(new Date(d).getUTCDay()+step)%extras.length]:[first,choices]
+ return `<div class="daily" aria-live="polite"><div class="row"><button onclick="questionInfo()">Günün sorusu · ${step+1}/3</button><button onclick="db.skip=today();persist();swapQuestion()">Geç</button></div><strong>${safe(q)}</strong><div class="answers${s.split('|').some(v=>v.length>13)?' long':''}">${s.split('|').map((v,i)=>btn(safe(v),'respond('+step+','+i+')','tab')).join('')}</div></div>`
+}
+function respond(step,i){
+ const d=today()
+ if(!step)answerDay(i,true)
+ else{
+ db.followups??={};const list=db.followups[d]??=[]
+ if(list.length!==step-1)return
+ const [q,s]=extras[(new Date(d).getUTCDay()+step)%extras.length]
+ list.push({q,value:s.split('|')[i]});persist()
+ }
+ swapQuestion()
+}
+function swapQuestion(){
+ const old=document.querySelector('.top .daily')
+ if(!old||old.inert)return
+ const focused=old.contains(document.activeElement)
+ old.inert=true
+ const height=old.offsetHeight,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ function next(){
+ if(!old.isConnected)return
+ old.outerHTML=questionCard()
+ const el=document.querySelector('.top .daily')
+ if(focused){el.tabIndex=-1;el.focus({preventScroll:true})}
+ if(!reduce){
+ el.animate([{height:height+'px',opacity:.2},{height:el.offsetHeight+'px',opacity:1}],{duration:260,easing:'ease-out'})
+ el.querySelectorAll('strong,.answers').forEach(n=>n.animate([{transform:'translateX(10px)'},{transform:'none'}],{duration:220}))
+ }
+ }
+ if(reduce)next()
+ else old.animate([{opacity:1},{opacity:.25}],{duration:120}).finished.then(next)
+}
+let feedIndex=-1
+function feedShelves(){
+ return [
+ ['Birlikte dene',[0,9,3,7,8]],
+ ['Kısa görevler',[11,2,16,20,21,22,...db.custom.map((_,i)=>12+programs.length+i)]],
+ ['Oyun molası',['signal','between']],
+ ['Öğrenmeye başla',['lessons',12,13,14,15]],
+ ['Hamle',['hub',12,16,17,18,19,'hamlePrize']],
+ ['Yarışmalar',['contests',1,6]],
+ ['Ekibini kur',[10,4,5,8]]]
+}
+function openShelf(i,topic='Tümü'){
+ feedIndex=i;filter=i===-2?'Katıldıklarım':topic
+ const el=document.getElementById('explore')
+ el.innerHTML=discovery();draw();el.scrollIntoView({block:'start'})
+}
+function discovery(){
+ const shelves=feedShelves(),row=([label,keys],i)=>`<div class="shelf"><div class="row"><h3>${label}</h3>${btn('Tümü '+icon('arrow'),'openShelf('+i+')','see')}</div><div class="tracks">${keys.map(card).join('')}</div></div>`
+ function card(k){return k==='hamlePrize'?prizePoster(2):exploreCard(k)}
+ if(feedIndex!==-1){
+ const mine=feedIndex===-2
+ const [name,keys]=mine?['Katıldıklarım',['lessons','between',...catalog.map((_,j)=>j).filter(j=>state.active[j])]]:shelves[feedIndex]
+ const topics=feedIndex===3?`<div class="exploreSub">${lessonTopics.map(t=>btn(t,"openShelf(3,'"+t+"')",filter===t?'tab selected':'tab')).join('')}</div>`:''
+ const content=keys.map(card).join('')
+ return `<div class="row"><h2>${name}</h2>${btn('← Keşfet','openShelf(-1)','tab')}</div>${topics}<div class="grid">${content||'<p>Henüz bir kayıt yok.</p>'}</div>`
+ }
+ return `<div class="row streamTitle"><h2>Keşfet</h2>${btn('Topluluklar '+icon('arrow'),'openClubs()','see')}</div>
+ <div class="quick">${btn('Katıldıklarım','openShelf(-2)','tab')}${btn('Rotalar','routeMap()','tab')}${btn('Eğitimler','openShelf(3)','tab')}${btn('Yarışmalar','openShelf(5)','tab')}</div>
+ ${invitationRail()}${shelves.map(row).join('')}`
 }

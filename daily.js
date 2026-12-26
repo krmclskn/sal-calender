@@ -12,15 +12,15 @@ function dailyData(){
  db.answers??={}
  return db.planned?.[key]||weekQuestions[new Date(key).getUTCDay()]
 }
-function answerDay(i){
+function answerDay(i,inline=false){
  const [q,s]=dailyData(),day=today()
  if(db.answers[day]!=null||!s.split('|')[i])return
  db.answers[day]={q,value:s.split('|')[i]}
  record('day'+day,'Günün sorusu',Object.keys(db.ledger).some(k=>k.startsWith('day'))?db.rates.daily:db.rates.first)
- saveView()
+ if(inline)persist();else saveView()
 }
 function removeDay(day,retry=false){
- delete db.answers[day]
+ delete db.answers[day];delete db.followups?.[day];if(db.skip===day)db.skip=null
  if(retry&&!db.strict)delete db.ledger['day'+day]
  saveView();modal.close()
 }
@@ -32,9 +32,9 @@ function totals(){
  return n<10?'<p>Henüz az kişi yanıtladı.</p>':'<p>Örnek sonuçlar · '+n+' yanıt</p>'+options.map((x,i)=>`<p>${safe(x)} · % ${Math.round(counts[i]*100/n)}</p><progress max="${n}" value="${counts[i]}"></progress>`).join('')
 }
 function answerHistory(){
- show('Yanıtlarım',`<p>Yalnızca sen görebilirsin. Yanıtı silince aynı gün ikinci bir puan verilmez.</p>
+ show('Yanıtlarım',`<p>Yalnızca sen görebilirsin. Yanıtı silince aynı gün ikinci bir puan verilmez.</p>${db.skip===today()?btn('Bugünün sorularına dön','db.skip=null;saveView();go(0)'):''}${db.answers?.[today()]?totals()+(freeLab?btn('Yeniden başlat',"removeDay('"+today()+"',true)"):''):''}
  <label><input type="checkbox" ${db.opt?'checked':''} onchange="db.opt=this.checked;persist()"> Yanıtlarımı bana öneri sunmak için kullan</label>
- ${Object.entries(db.answers||{}).map(([k,x])=>`<p>${k} · ${safe(x.q)}<br>${safe(x.value)}</p>${btn('Yanıtı sil',"removeDay('"+k+"')")}`).join('')||'<p>Henüz yanıtın yok.</p>'}`)
+ ${Object.entries(db.answers||{}).map(([k,x])=>`<p>${k} · ${safe(x.q)}<br>${safe(x.value)}</p>${(db.followups?.[k]||[]).map(a=>'<p>'+safe(a.q)+' · '+safe(a.value)+'</p>').join('')}${btn('Yanıtı sil',"removeDay('"+k+"')")}`).join('')||'<p>Henüz yanıtın yok.</p>'}`)
 }
 function starter(){
  show('İlk masanı aç',`<p>${sumLab('points')} kişisel puan · Başlangıç görevlerinden toplam 10 puan kazanabilirsin.</p>

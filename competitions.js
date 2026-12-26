@@ -54,7 +54,7 @@ function contest(i){
  if(x.status==='Sonuç')body+=`<details open><summary>Sonucu gör</summary><p>${safe(x.place)} · ${x.score}/100</p><p>${safe(x.feedback)}</p></details>`
  if(freeLab&&db.role===0)body+=btn('Yeniden başlat','delete db.apps['+i+'];saveView();contest('+i+')')
  }
- show(title,`<small class="orange">${owner} · Örnek · Son gün ${formatDay(db.deadlines[i])}</small><p>${topic}</p><p>Teslim · ${proof}</p><p>Şart · ${req.map(r=>r[0]).join(' + ')||'Herkese açık'}</p><p>Jüri · Örnek tasarımcı ve topluluk temsilcisi<br>${rubric.join(' · ')}</p><p>Ödül · ${award}</p><p>${['Ayrı izin olmadan yalnızca değerlendirme.','Kazanan tema bir ay SAL içinde kullanılır.','Demo yalnızca jüri ve sunum için.'][i]}</p>${body}${btn('Test paneli','labPanel()')}`)
+ show(title,`<small class="journeyTag">${owner} · Örnek · Son gün ${formatDay(db.deadlines[i])}</small><p class="brief">${topic}</p><p><b>Teslim</b> · ${proof}</p><p>Şart · ${req.map(r=>r[0]).join(' + ')||'Herkese açık'}</p><p>Jüri · Örnek tasarımcı ve topluluk temsilcisi<br>${rubric.join(' · ')}</p><p class="reward"><b>Ödül</b> · ${award}</p><p>${['Ayrı izin olmadan yalnızca değerlendirme.','Kazanan tema bir ay SAL içinde kullanılır.','Demo yalnızca jüri ve sunum için.'][i]}</p>${body}${btn('Test paneli','labPanel()')}`)
 }
 function applyContest(i){
  if(contestReady(i)&&!db.apps[i])db.apps[i]={work:'',status:'Taslak',date:today(),user:db.id,club:i===2?0:null,size:2}

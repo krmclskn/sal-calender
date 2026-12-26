@@ -2,7 +2,7 @@
 const labKey='sal:preview:1'
 const roles=['Üye','Etkinliği açan kişi','Kasa görevlisi','Yönetici','Jüri']
 const times=['Etkinlikten önce','Etkinlik saatinde','Bittikten sonra · +16 dk','Gerçek saat','Ek süre · +14 dk']
-const presets=['Yeni üye','8 damgalı üye','Eğitimi yarım kalan üye','Yarışmaya hazır üye']
+const presets=['Yeni üye','8 damgalı üye','Eğitimi yarım kalan üye','Yarışmaya hazır üye','Fokus hakkı olan üye · 20 puan']
 const guides={
  rights:['AI ile üretirken: haklar, kişiler ve doğru etiket',3,'rightsLesson()'],
  salGuidePhoto:['AI ile ürün fotoğrafı çekmek',8,'openGuide()'],
@@ -50,6 +50,14 @@ const sandboxStore=new Proxy({
 function prepare(i){
  const strict=db.strict;db=fresh();db.strict=i!==0&&strict;db.login=true
  if(i===1)db.base=8
+ if(i===4){
+ db.strict=true
+ for(const q of [16,17,18,19]){
+ const note='Örnek · Onaylanmış Hamle katkısı'
+ const x=db.entries[q]={quest:q,club:0,user:db.id,note,date:today()}
+ approveStep(x)
+ }
+ }
  if(i===2||i===3)for(const k of (i===2?['salGuidePhoto']:['salGuidePhoto','salGuideVideo','rights'])){
  const count=i===2?4:(guides[k]?.[1]||3)
  writeLab(k,JSON.stringify({joined:true,done:Array.from({length:count},(_,j)=>j),place:i===2?4:0}))

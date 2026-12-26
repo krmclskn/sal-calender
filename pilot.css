@@ -1,4 +1,4 @@
-.hub{max-width:760px;margin:16px auto 34px}.hub h2,.pilot h2{margin:25px 0 10px}.hubHero{border-radius:24px;padding:25px;color:#16121b;background-image:linear-gradient(115deg,transparent 70%,#ffffff36 70%);overflow:hidden}
+.hub{max-width:760px;margin:16px auto 34px}.hub h2,.pilot h2{margin:25px 0 10px}.hubHero{border-radius:17px;padding:20px;color:#090909;overflow:hidden}
 .hubHero h1{font-size:clamp(32px,7vw,62px);margin:20px 0;line-height:1}.hubHero p{color:#19161d;max-width:370px;font-size:18px}.hamMark{display:block;width:60%;max-width:265px;aspect-ratio:900/246;background:#141115;mask:url(/hamle.png) center/contain no-repeat}
 .hubHero .pill{display:block;color:white;margin-top:22px;min-height:44px;background:#151517}.hub .box,.pilot .box,dialog .box{text-align:left;background:#202024;line-height:1.55;color:#eee}.hub .box strong,.pilot strong{font-size:19px}
 .hub summary,dialog summary,.pilot summary{cursor:pointer;padding:15px 0;border-bottom:1px solid #ffffff23}
@@ -52,3 +52,59 @@ main>header .avatar{width:44px}
 #explore .exploreSub .tab{padding-inline:11px}
 @media(max-width:355px){#explore .exploreSub .tab{padding-inline:8px;font-size:12px}}
 @media(min-width:356px){.answers:has(button:nth-child(4):last-child):not(.long) .tab{flex:1 1 18%;min-width:min-content}}
+.top .daily{overflow:hidden}
+.top .doneToday{display:flex;align-items:center;min-height:48px;color:var(--lilac);font-weight:bold;padding:14px}
+#explore:has(.streamTitle){margin-top:30px}
+.streamTitle h2{font-size:36px;letter-spacing:-2px;margin:0}
+.quick,.tracks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.quick{margin:10px 0 4px}
+.quick .tab{padding:9px 12px}
+.shelf{margin-top:18px}
+.shelf h3{font-size:22px;letter-spacing:-1px}
+.shelf>.row{margin-bottom:5px}
+.tracks{scroll-snap-type:x proximity;gap:var(--gap)}
+.tracks>.card{flex:0 0 calc(46% - 5px);scroll-snap-align:start}
+.tracks:has(.card:last-child:nth-child(2))>.card{flex-basis:calc(50% - 5px)}
+.tracks .poster .title{overflow-wrap:anywhere}
+.tracks .meta{font-size:12px}
+@media(min-width:660px){.tracks>.card,.tracks:has(.card:last-child:nth-child(2))>.card{flex-basis:calc(25% - 8px)}}
+.agenda{max-width:680px;margin:auto;padding-bottom:25px}
+.agenda h1{font-size:36px;letter-spacing:-2px;margin:0}
+.agenda button,.kind,dialog .see{min-height:44px}
+.agenda .create,.kind{background:var(--acid);color:#090909;font-weight:bold;padding:0 17px;border-radius:40px}
+.weekCard{color:#090909;background:var(--lilac);border-radius:var(--corner);margin:18px 0 14px;padding:6px 9px 14px}
+.weekCard strong{font-size:18px;letter-spacing:-.7px}
+.days{display:grid;grid-template-columns:repeat(7,1fr)}
+.day{display:flex;align-items:center;flex-direction:column;padding:7px 0 1px;border-radius:13px;gap:4px}
+.day b{font-size:19px}.day span{height:12px;line-height:9px}.day.now b{text-decoration:underline;text-underline-offset:3px}.day.chosen{background:#090909;color:white}.change{font-size:28px;width:44px}
+.agenda select{background:var(--tile);color:white;padding:0 13px;border-radius:28px;height:44px;min-width:0;flex:1}
+.agenda .quick .selected{background:var(--paper);color:#090909}
+.agenda h3{font-size:18px;margin:22px 0 8px;letter-spacing:-.65px}
+.slot{background:var(--tile);display:flex;align-items:center;width:100%;text-align:left;border-radius:var(--corner);margin-bottom:9px;padding:15px;gap:14px}
+.slot strong,.slot small{display:block}
+.slot strong{font-size:18px;line-height:1.05;letter-spacing:-.65px;overflow-wrap:anywhere;margin:5px 0}
+.agenda small,.clockTime small{font-size:12px;color:#ccc;font-weight:normal}
+.day small{color:inherit}.clockTime{font-weight:bold;align-self:flex-start}.clockTime small{margin-top:4px}
+.subject{flex:1;min-width:0;overflow-wrap:anywhere}.subject small:first-child,.eventTag{color:var(--acid);font: bold 12px monospace}.closed .subject small:first-child{color:var(--lilac)}
+.fill{font-size:13px;display:flex;gap:5px;align-items:center}.fill svg,.kind svg{width:18px}
+.kind{width:100%;display:grid;gap:10px;text-align:left;background:var(--lilac);border-radius:var(--corner);padding:18px;margin-bottom:12px}
+.kind.experience{background:var(--acid)}.kind strong{display:flex;justify-content:space-between;font-size:26px;letter-spacing:-1px}.kind span{font-weight:normal}.kind small{font: bold 12px monospace}
+.booking label{display:block;min-width:0;flex:1}.booking input[hidden]{display:none}.booking textarea{min-height:76px}
+.booking [role=alert],dialog [role=status]{color:var(--lilac)}
+#eventQR{text-align:center;background:var(--paper);border-radius:var(--corner);color:#090909;padding:15px}
+#eventQR h1{font-size:42px;letter-spacing:4px;margin:0}#eventQR p{color:#090909}#eventQR div{margin:auto}#eventQR img{margin:0;width:180px;border-radius:0}
+@media(max-width:350px){.slot{padding:11px;gap:8px}.agenda h1{font-size:30px}.weekCard{padding-inline:3px}.day small{font-size:11px}}
+.hub .poster{color:#090909}.hub .poster .badge{color:white}.hub .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hub .poster .title{overflow-wrap:anywhere}
+.hub .meta{font-size:12px}.hub .meta svg{width:15px}
+.hubHero strong{font-size:14px}.hubHero h1{overflow-wrap:anywhere}.hub details summary{font-size:14px;color:#ccc}
+dialog::backdrop{background:#000b;backdrop-filter:none}
+dialog .journeyTag{display:block;color:var(--lilac);font:600 13px/1.4 monospace}
+dialog .brief{font-size:18px;color:var(--paper);line-height:1.35}
+dialog .reward{color:var(--acid)}
+.progressSteps{display:flex;gap:5px;margin:15px 0 0}.progressSteps i{height:7px;background:#414045;flex:1;border-radius:12px}
+.progressSteps .passed{background:var(--acid)}.progressSteps .here{background:var(--lilac)}
+dialog button,dialog summary,.hub button{min-height:44px}
+dialog .pill{min-width:44px}
+.top .doneToday{background:transparent;justify-content:center;font-weight:400;color:#ccc;min-height:30px;padding:5px 0}
+@media(min-width:660px){.hub .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

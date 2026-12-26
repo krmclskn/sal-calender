@@ -1,8 +1,8 @@
 const clubsLive=[
- ['Hamle','Girişimcilik ekosistemi','Bir fikir ya da beceriyle gel. Ekibini bul, ilk denemeni yap.','Fikir Masası',10,'Deniz','Fikrini veya katkı sunabileceğin beceriyi anlat. İki ya da üç kişilik bir ekip kurup ilk denemeyi seçin.','#ff9265'],
- ['İTÜ Kahve Kulübü','Kulüp','Çekirdekten fincana kahveyi birlikte öğren.','Aynı çekirdek, iki sıcaklık',5,'Ece','İki fincanı kodlayıp tat. Sıcaklık değiştiğinde ne fark ettin?','#efcc93'],
- ['Spatial Games','Oyun şirketi','Yeni oyunları dene ve ilk oyuncu deneyimini şekillendir.','Test Masası',5,'Can','Son Sinyal’i birlikte oyna. Nerede duraksadığını tasarımcıya göster.','#bfafff'],
- ['ITU ACM Student Chapter','Kulüp','Kampüsteki gerçek ihtiyaçlar için küçük yazılımlar geliştir.','Hata Masası',10,'Ada','Hatanı kişisel verilerden arındır. Birlikte yeniden üretip çözümü deneyeceğiz.','#a1d6ff']
+ ['Hamle','Girişimcilik ekosistemi','Bir fikir ya da beceriyle gel. Ekibini bul, ilk denemeni yap.','Fikir Masası',10,'Deniz','Fikrini veya katkı sunabileceğin beceriyi anlat. İki ya da üç kişilik bir ekip kurup ilk denemeyi seçin.','#ff582d'],
+ ['İTÜ Kahve Kulübü','Kulüp','Çekirdekten fincana kahveyi birlikte öğren.','Aynı çekirdek, iki sıcaklık',5,'Ece','İki fincanı kodlayıp tat. Sıcaklık değiştiğinde ne fark ettin?','#f4eedb'],
+ ['Spatial Games','Oyun şirketi','Yeni oyunları dene ve ilk oyuncu deneyimini şekillendir.','Test Masası',5,'Can','Son Sinyal’i birlikte oyna. Nerede duraksadığını tasarımcıya göster.','#c5afff'],
+ ['ITU ACM Student Chapter','Kulüp','Kampüsteki gerçek ihtiyaçlar için küçük yazılımlar geliştir.','Hata Masası',10,'Ada','Hatanı kişisel verilerden arındır. Birlikte yeniden üretip çözümü deneyeceğiz.','#c5ed96']
 ]
 const venues={Atölye:16,Amfi:60,Salon:32}
 const safe=x=>escapeText(x).replaceAll('"','&quot;').replaceAll("'","&#39;")
@@ -15,13 +15,20 @@ const teamNames=clubsLive.map(c=>c[0]).concat('Bireysel','Diğer kulüp')
 const clubName=e=>e.other||teamNames[e.c]
 function initEvents(){
  db.follow??=[]
- if(db.events)return
+ if(db.events){seedFocus();return}
  db.events=clubsLive.map(([name,,,title,limit,,task],c)=>({c,title,limit,task,date:dayOffset(c+1),start:'17:30',end:'18:30',venue:'Atölye',team:3,status:'Onaylandı',host:'demo'+c,res:[],visits:[]}))
  clubsLive.forEach((c,i)=>{
  const e={...db.events[i],date:dayOffset(-Math.min(i,+today().slice(-2)-1)),past:true,visits:['a','b','c','d'].slice(i),res:[]}
  db.events.push(e);settle(db.events.length-1)
  })
+ seedFocus()
  persist()
+}
+function seedFocus(){
+ if(db.focusExample)return
+ const e={c:5,other:'Örnek ekip',title:'Sesli rehber provası',date:dayOffset(2),start:'11:00',end:'12:00',limit:0,team:4,venue:'Atölye',task:'İlk bölümün provasını kaydet.',output:'Üç dakikalık rehber',benefit:'Yeni üyelere sesli karşılama',status:'Onaylandı',host:'pilot-team',visits:[],res:[]}
+ if(!overlap(e))db.events.push(e)
+ db.focusExample=true;persist()
 }
 function settle(i){
  const e=db.events[i],n=e.visits.length,r=db.rates,c=e.c<4?e.c:null
@@ -41,7 +48,7 @@ function lineup(){
 function hub(c){
  const [name,type,desc,,,owner,,color]=clubsLive[c],{rows,all,total}=clubStats(c)
  const logo=c?safe(name):'<span class="hamMark" role="img" aria-label="Hamle"></span>'
- modal.close()
+ modal.close();page=0
  main.innerHTML=`<div class="hub"><header>${btn('← Topluluklar','openClubs()','pill')}${btn('SAL','go(0)','pill')}</header>
  <div class="hubHero" style="background-color:${color}"><small>${type} · Örnek</small><h1>${logo}</h1><p>${desc}</p>
  ${c?'':'<strong>01 Masa　→　02 Ekip　→　03 Adım</strong>'}
@@ -49,53 +56,19 @@ function hub(c){
  <details><summary>${total} Topluluk Puanı · Hareketler</summary>${rows.map(x=>`<p>${safe(x.label)} · +${x.score}</p>`).join('')}</details>
  <h2>Açık davetler</h2>${eventList(c,true)||'<p>Yakında yeni davetler burada.</p>'}
  ${typeof courseList==='function'?courseList(c):''}
- ${typeof contestList==='function'?contestList(c):''}
+
  ${db.custom.map((item,j)=>item[8]===c?btn(safe(item[0]),'detail('+(12+programs.length+j)+')'):'').join('')}
- <h2>Son hareketler</h2>${all.map(e=>`<p>${formatDay(e.date)} · ${safe(e.title)} buluşmasına dışarıdan ${e.visits.length} kişi katıldı.</p>`).join('')}
- <p>Örnek sorumlu · ${owner}</p>
+ <details><summary>Son hareketler</summary>${all.map(e=>`<p>${formatDay(e.date)} · ${safe(e.title)} buluşmasına dışarıdan ${e.visits.length} kişi katıldı.</p>`).join('')}
+ <p>Örnek sorumlu · ${owner}</p></details>
  <h2>Keşfet’ten devam et</h2>${[btn('Claude Code · İlk prototipini geliştir ↗','openCode()')+btn('ACM · Hata Masası ↗','sessionView(3)'),btn('AI ile ürün fotoğrafı çekmek ↗','openGuide()'),btn('Son Sinyal’i oyna ↗',"location.href='/son-sinyal.html'"),btn('MCP 1 · Protokol ↗','openMcp(0)')][c]}</div>`
- scrollTo(0,0)
+ draw();scrollTo(0,0)
 }
 function followHub(c){db.follow=db.follow.includes(c)?db.follow.filter(i=>i!==c):db.follow.concat(c);persist();hub(c)}
 const seats=e=>new Set([...e.res,...e.visits]).size
 function eventList(c=-1,publicOnly=false){
  return db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&(c<0||e.c===c)&&(publicOnly?e.status==='Onaylandı'&&e.limit>0&&eventPhase(e)!==2:e.status==='Onaylandı'||db.role===3||e.host===db.id)).sort((a,b)=>a.e.date.localeCompare(b.e.date)).map(({e,i})=>btn(`<small class="orange">${safe(clubName(e))} · ${safe(e.status)}</small><br><strong>${safe(e.title)}</strong><br>${formatDay(e.date)} · ${e.start} · ${e.limit?seats(e)+'/'+e.limit+' dolu':'Kapalı çalışma'}`,'sessionView('+i+')')).join('')
 }
-function schedule(c=-1){
- show('Takvim',`<p>Örnek · MekanSAL</p>${btn('Etkinlik aç','eventForm()','action')}${btn('Başlangıç görevleri · 10 puan','starter()')}<select aria-label="Topluluk filtresi" onchange="schedule(+this.value)"><option value="-1">Tüm topluluklar</option>${listOptions(teamNames)}</select>${eventList(c)||'<p>Bu filtrede etkinlik yok.</p>'}`)
- modal.querySelector('select').value=c
-}
-function eventForm(){
- show('Etkinlik aç',`<form onsubmit="createEvent(event)"><label>Hangi topluluğun etkinliği?<select name="c">${listOptions(teamNames)}</select></label><input name="other" placeholder="Diğer kulüp adı" maxlength="60"><input required name="title" placeholder="Etkinlik adı" maxlength="60"><label>Birlikte ne yapacağız?<textarea required name="task" maxlength="230"></textarea></label><label>Yer · Örnek kapasite<select name="venue">${Object.entries(venues).map(([k,v])=>`<option value="${k}">${k} · ${v} kişi</option>`).join('')}</select></label>
- <p>Atölye açık ${db.rates.open}, kapalı ${db.rates.closed} puan. Amfi ve Salon için onaydan önce yüz yüze görüşme gerekir.</p>
- <label>Tarih<input type="date" min="${today()}" required name="date" value="${dayOffset(1)}"></label>
- <label>Başlangıç<input type="time" name="start" required value="14:00"></label><label>Bitiş<input type="time" name="end" required value="15:00"></label>
- <label>Ekipten kaç kişi?<input type="number" min="1" required name="team" value="2"></label><label>Dışarıdan kaç kişi gelebilir? 0 kapalı<input name="limit" type="number" min="0" list="places" value="5" required></label><datalist id="places"><option>0</option><option>5</option><option>10</option></datalist>
- <p role="alert"></p><button class="action">Talep gönder</button></form>`)
-}
 const overlap=e=>db.events.some(x=>x!==e&&x.status!=='Reddedildi'&&x.date===e.date&&x.venue===e.venue&&x.start<e.end&&x.end>e.start)
-function createEvent(ev){
- ev.preventDefault()
- const f=ev.target,e=Object.fromEntries(new FormData(f)),fail=s=>f.querySelector('p[role]').textContent=s
- for(const k of ['team','limit','c'])e[k]=+e[k]
- if(e.c!==5)e.other=''
- if(!e.title.trim()||!e.task.trim()||e.c===5&&!e.other.trim())return fail('Adı ve birlikte yapacağınız işi yaz.')
- if(e.end<=e.start||overlap(e))return fail('Bu saat aralığı uygun değil. Başka bir saat seç.')
- if(e.team+e.limit>venues[e.venue])return fail('Toplam kişi sayısı kapasiteyi aşıyor.')
- const cost=e.venue==='Atölye'?db.rates[e.limit?'open':'closed']:0
- if(db.strict&&cost>sumLab('points'))return fail((cost-sumLab('points'))+' puan kaldı. Başlangıç görevlerini tamamlayabilirsin.')
- if(cost)record('cost'+db.events.length,e.title,-cost)
- db.events.push({...e,host:db.id,status:'Onay bekliyor',visits:[],res:[]})
- saveView();sessionView(db.events.length-1)
-}
-function decideEvent(i,ok){
- const e=db.events[i]
- if(ok&&met&&!modal.querySelector('#met').checked){modal.querySelector('[role=status]').textContent='Önce yüz yüze görüşmeyi doğrula.';return}
- if(db.role!==3||e.status!=='Onay bekliyor'||ok&&e.venue!=='Atölye'&&!modal.querySelector('#met').checked)return
- e.status=ok?'Onaylandı':'Reddedildi'
- if(!ok&&db.ledger['cost'+i])record('refund'+i,'İade · '+e.title,-db.ledger['cost'+i].points)
- saveView();sessionView(i)
-}
 function codeFor(i,t=Date.now()){
  const e=db.events[i],slot=Math.floor(t/300000)
  e.codes??={}
@@ -138,12 +111,15 @@ function correctVisit(i){
 let labTimer
 function sessionView(i,message=''){
  clearInterval(labTimer)
- const e=db.events[i],met=e.venue!=='Atölye',ok=e.status==='Onaylandı',mine=e.visits.includes(db.id)
- show(safe(e.title),`<p>${safe(clubName(e))} · ${e.status} · Örnek</p><p>${formatDay(e.date)} · ${e.start}–${e.end} · ${e.venue}</p><p>${safe(e.task)}</p><strong>${e.team} ekip · ${seats(e)}/${e.limit} dış yer dolu · ${e.visits.length} katıldı</strong>
- ${db.role===3&&!ok&&e.status!=='Reddedildi'?(met?'<label><input id="met" type="checkbox"> Yüz yüze görüşme yapıldı</label>':'')+btn('Topluluğu doğrula ve onayla','decideEvent('+i+',true)','action')+btn('Reddet ve iade et','decideEvent('+i+',false)'):''}
+ const e=db.events[i],ok=e.status==='Onaylandı',mine=e.visits.includes(db.id)
+ show(safe(e.title),`<small class="eventTag">${e.limit?'Deneyim':'Fokus'} · ${e.status}</small><p>${safe(clubName(e))} · ${e.venue}<br>${formatDay(e.date)} · ${e.start}–${e.end}</p><p>${safe(e.task)}</p>
+ ${e.output?'<p>'+(e.limit?'İlk adım':'Katkı')+' · '+safe(e.welcome||e.benefit)+'</p><p>Çıktı · '+safe(e.output)+'</p>':''}
+ <strong>${e.team} ekip · ${e.limit?seats(e)+'/'+e.limit+' dış yer dolu · '+e.visits.length+' katıldı':'Kapalı çalışma'}</strong>
+ ${e.review?.reason?'<p>'+safe(e.review.reason)+'</p>':''}
+ ${reviewActions(e,i)}
  ${ok&&e.limit&&!mine&&db.role!==1&&e.host!==db.id&&eventPhase(e)!==2?(e.res.includes(db.id)?btn('Vazgeç','reserve('+i+')'):seats(e)<e.limit?btn('Geleceğim','reserve('+i+')','action'):'<p>Kontenjan doldu.</p>'):''}
  <p role="status">${message||(mine?'Katılımın kaydedildi.':'')}</p>
- ${ok&&e.limit?db.role===1&&eventPhase(e)===1?'<div id="eventQR"></div>':`<form onsubmit="event.preventDefault();let msg=checkIn(${i},db.id,this.pin.value);saveView();sessionView(${i},msg)"><input name="pin" required inputmode="numeric" pattern="[0-9]{6}" placeholder="6 haneli kod"><button class="action">Kodu gir</button></form>`:''}
+ ${ok&&e.limit?(db.role===1||e.host===db.id)&&eventPhase(e)===1?'<div id="eventQR"></div>':eventPhase(e)!==1?'<p>Kod etkinlik saatinde açılır ve bitişten 15 dakika sonra kapanır.</p>':mine?'':`<form onsubmit="event.preventDefault();let msg=checkIn(${i},db.id,this.pin.value);saveView();sessionView(${i},msg)"><input name="pin" required inputmode="numeric" pattern="[0-9]{6}" placeholder="6 haneli kod"><button class="action">Kodu gir</button></form>`:''}
  ${db.role===3&&e.visits.length?`<textarea placeholder="Son katılımı düzeltme nedeni"></textarea>${btn('Son katılımı geri al','correctVisit('+i+')')}`:''}
  ${ok&&e.limit?`<details><summary>Örnek kişiler ekle</summary>${['Bir kişi katılsın','Son yer dolsun','Aynı topluluktan etkinlik aç'].map((s,k)=>btn(s,'exampleEvent('+i+','+k+')')).join('')}</details>`:''}
  ${btn('Takvime dön','schedule()')}${btn('Test paneli','labPanel()')}`)
@@ -153,7 +129,10 @@ function sessionView(i,message=''){
  if(eventPhase(e)!==1){qr.textContent='Kodun süresi doldu.';return clearInterval(labTimer)}
  if(!modal.open||!qr.isConnected)return clearInterval(labTimer)
  const code=codeFor(i)
- if(qr.dataset.code===code)return
+ if(qr.dataset.code===code){
+ const left=Math.ceil((300000-Date.now()%300000)/1000)
+ qr.querySelector("p").textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' sonra yenilenir';return
+ }
  qr.dataset.code=code;qr.innerHTML=`<h1>${code}</h1><p>5 dakikada bir yenilenir.</p><div style="padding:12px;background:white;width:204px"></div>`
  new QRCode(qr.lastElementChild,{text:location.origin+'/?event='+i+'&pin='+code,width:180,height:180})
  }

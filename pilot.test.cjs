@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const mock={escapeText:String,window:{addEventListener(){}},crypto:global.crypto,assert,console,location:{replace(){}},localStorage:{getItem(){return this.value??null},setItem(k,v){this.value=v}},today:()=> '2026-12-26',locked:()=>false}
-vm.runInNewContext(['preview','community','journeys','daily','competitions'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['preview','community','journeys','daily','competitions','calendar','home'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
 const catalog=Array(12).fill(null).concat(programs.map(specFor));db.strict=true;initEvents()
 const action=(op,args={})=>labRPC('sal_club_action',{op,args})
 let quest=13
@@ -44,5 +44,35 @@ globalThis.render=()=>{}
 globalThis.modal={close(){}}
 dailyData();answerDay(0);answerDay(1);assert.equal(sumLab('points'),3)
 removeDay(today(),true);assert.equal(sumLab('points'),0)
+prepare(0);initEvents();db.strict=true
+const base={venue:'Atölye',c:0,title:'Prototip provası',task:'Uygulama kaydı',benefit:'Açık masada gösterilecek',output:'Bir dakikalık demo',team:3,limit:0,date:dayOffset(3),start:'14:00',end:'15:00'}
+record('dailyTest','Soru puanı',25)
+assert.match(submitBooking({...base}),/görevi/)
+prepare(4);initEvents()
+assert.ok(accessFocus());assert.equal(sumLab('points'),20)
+assert.match(submitBooking({...base,title:'YK TOPLANTISI'}),/Rutin/)
+assert.match(submitBooking({...base,limit:2}),/gerçek/)
+assert.match(submitBooking({...base,limit:15}),/kapasite/)
+assert.equal(submitBooking({...base}),'');assert.equal(sumLab('points'),0)
+let n=db.events.length-1
+assert.match(submitBooking({...base,date:dayOffset(6)}),/14 günde/)
+assert.ok(reviewBooking(n,true,true,true,''))
+db.role=3
+assert.ok(reviewBooking(n,true,false,true,''))
+assert.equal(reviewBooking(n,false,false,false,'Somut çıktı eksik'),'')
+assert.ok(reviewBooking(n,false,false,false,'Tekrar'))
+assert.equal(sumLab('points'),20)
+assert.equal(submitBooking({...base,limit:5,welcome:'Masada eşleşme'}),'')
+assert.equal(sumLab('points'),10)
+assert.equal(reviewBooking(n+1,true,true,false,''),'')
+assert.equal(submitBooking({...base,venue:'Amfi'}),'')
+assert.match(reviewBooking(n+2,true,true,false,''),/yüz yüze/)
+assert.equal(reviewBooking(n+2,true,true,true,''),'')
+assert.equal(db.events[n+2].status,'Onaylandı')
+prepare(0);dailyData();swapQuestion=()=>{}
+respond(0,0);respond(1,1);respond(2,2)
+assert.match(questionCard(),/Bugünlük bu kadar/);assert.equal(sumLab('points'),3)
+assert.ok(!questionCard().includes('button'))
+console.log('Fokus, Deneyim, contribution, refund, review, daily flow OK')
 console.log('5-step course, duplicate awards, capacity, time, stamp, gift, reset OK')
 `,mock)
