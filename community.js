@@ -61,7 +61,7 @@ function eventList(c=-1,publicOnly=false){
  return db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&(c<0||e.c===c)&&(publicOnly?e.status==='Onaylandı'&&e.limit>0:e.status==='Onaylandı'||db.role===3||e.host===db.id)).sort((a,b)=>a.e.date.localeCompare(b.e.date)).map(({e,i})=>btn(`<small class="orange">${safe(clubName(e))} · ${safe(e.status)}</small><br><strong>${safe(e.title)}</strong><br>${formatDay(e.date)} · ${e.start} · ${e.limit?seats(e)+'/'+e.limit+' dolu':'Kapalı çalışma'}`,'sessionView('+i+')')).join('')
 }
 function schedule(c=-1){
- show('Takvim',`<p>Örnek · MekanSAL</p>${btn('Etkinlik aç','eventForm()','action')}<select aria-label="Topluluk filtresi" onchange="schedule(+this.value)"><option value="-1">Tüm topluluklar</option>${listOptions(teamNames)}</select>${eventList(c)||'<p>Bu filtrede etkinlik yok.</p>'}`)
+ show('Takvim',`<p>Örnek · MekanSAL</p>${btn('Etkinlik aç','eventForm()','action')}${btn('Başlangıç görevleri · 10 puan','starter()')}<select aria-label="Topluluk filtresi" onchange="schedule(+this.value)"><option value="-1">Tüm topluluklar</option>${listOptions(teamNames)}</select>${eventList(c)||'<p>Bu filtrede etkinlik yok.</p>'}`)
  modal.querySelector('select').value=c
 }
 function eventForm(){

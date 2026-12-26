@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const mock={crypto:global.crypto,assert,console,location:{replace(){}},localStorage:{getItem(){},setItem(){}},today:()=> '2026-12-26',locked:()=>false}
+const mock={crypto:global.crypto,assert,console,location:{replace(){}},localStorage:{getItem(){return null},setItem(){}},today:()=> '2026-12-26',locked:()=>false}
 vm.runInNewContext(['preview','community','journeys'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
 db.strict=true;initEvents()
 const action=(op,args={})=>labRPC('sal_club_action',{op,args})

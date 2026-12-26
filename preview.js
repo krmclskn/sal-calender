@@ -100,7 +100,7 @@ function labPanel(){
  const choose=(label,key,arr)=>`<label>${label}<select style="width:100%;min-height:46px;border-radius:12px;padding:10px;background:#29292d;color:white;margin:6px 0 14px" onchange="changeLab({${key}:${key==='strict'?'!!Number(this.value)':'Number(this.value)'}})">${arr.map((t,i)=>`<option value="${i}" ${i===+db[key]?'selected':''}>${t}</option>`).join('')}</select></label>`
  show('Test paneli',`<p>Örnek hesap · Yalnızca bu cihaz</p><div class="box"><h2>${sumLab('points')} kişisel puan</h2>${state.total} damga · ${Math.floor(state.total/9)-db.used} hediye kahve</div>
  ${choose('Rol değiştir','role',roles)}${choose('Kilitler','strict',['Hepsi açık','Gerçek kurallar'])}${choose('Zamanı değiştir','time',times)}
- <button class="action" onclick="go(4)">Profil ve teslimler ↗</button>
+ ${db.role===3?btn("Soru ve puan yönetimi","settingsLab()"):""}<button class="action" onclick="go(4)">Profil ve teslimler ↗</button>
  ${db.role===2&&db.qr?`<button class="box" onclick="cash('stamp','${db.qr.token}')">Son QR · Damga ekle</button><button class="box" onclick="cash('redeem','${db.qr.token}')">Hediyeyi kullan</button>`:''}
  <details><summary>Hazır durumlar</summary><p>Seçim, mevcut test kaydının yerini alır.</p>${presets.map((s,i)=>`<button class="box" onclick="prepare(${i})">${s}</button>`).join('')}</details>
  <details><summary>Örnek kişiler ekle · ${db.people.length}</summary>${['Katılımcı','Son yeri alan','Aynı topluluktan düzenleyen'].map((s,i)=>`<button class="box" onclick="db.people.push(${i});persist();labPanel()">+ ${s}</button>`).join('')}</details>

@@ -4,3 +4,4 @@
 .hub summary,dialog summary,.pilot summary{cursor:pointer;padding:15px 0;border-bottom:1px solid #ffffff23}
 dialog select,dialog input:not([type=checkbox]),dialog textarea,.pilot input:not([type=checkbox]){background:#2a2a30;color:white;border:1px solid #ffffff26;width:100%;min-height:46px;font-size:16px;padding:12px;border-radius:12px;margin:6px 0 14px}
 dialog input[type=checkbox]{width:22px;height:22px;vertical-align:middle}.pilot{margin:16px 0}.salMenu{display:flex;gap:5px;position:sticky;bottom:6px;z-index:8;padding:6px;background:#171719;border-radius:20px;box-shadow:0 0 15px #0009}.salMenu button{flex:1;border-radius:14px;padding:15px 2px;font-weight:650;font-size:13px}.salMenu button:hover{background:#fa895d;color:#111}dialog{width:min(94vw,490px)}dialog p{overflow-wrap:anywhere}
+.pilot .pill{min-height:44px;margin-top:6px}.pilot progress{accent-color:#fa895d;width:100%}.pilot h3{margin:14px 0;font-size:21px}
