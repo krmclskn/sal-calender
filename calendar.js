@@ -14,13 +14,12 @@ function chargeFor(e){return e.venue==='Atölye'?db.rates[e.limit?'open':'closed
 function quality(e){
  const duration=minutes(e.end)-minutes(e.start)
  if(!Object.hasOwn(venues,e.venue)||!Number.isInteger(e.team)||!Number.isInteger(e.limit)||!Number.isFinite(duration))return 'Yer, saat ve katılımcı sayılarını kontrol et.'
- if(!e.title.trim()||!e.task.trim()||!e.output?.trim()||e.c===5&&!e.other.trim())return 'Başlığı, yapacağınız işi ve çıktıyı yaz.'
+ if(!e.title.trim()||!e.task.trim()||(!e.limit&&!e.output?.trim())||e.c===5&&!e.other.trim())return 'Topluluk, başlık ve çalışma bilgilerini kontrol et.'
  if(e.date<today()||e.date===today()&&Date.parse(e.date+'T'+e.start+':00+03:00')<=Date.now())return 'Gelecekte bir saat seç.'
  if(duration<=0||overlap(e))return 'Bu saat aralığı uygun değil. Başka bir saat seç.'
  if(e.team+e.limit>venues[e.venue])return 'Ekip ve açık yer sayısı kapasiteyi aşıyor.'
  if(e.limit){
  if(e.limit<3||e.team<1)return 'En az 3 gerçek dış katılım yeri aç.'
- if(!e.welcome?.trim())return 'Tek başına gelen kişinin ilk adımını yaz.'
  }else{
  if(e.team<2||e.team>15||![60,90].includes(duration))return 'Fokus için 2–15 kişi ve 60 veya 90 dakika seç.'
  if(!e.benefit?.trim())return 'Çıktının SAL’a nasıl katkı sağlayacağını yaz.'
@@ -46,12 +45,12 @@ function paintCalendar(){
  const entries=db.events.map((e,i)=>({e,i})).filter(({e})=>visibleBooking(e)&&(calendarClub<0||calendarClub===e.c)&&(calendarMode==='mine'?isMine(e):calendarMode==='open'?e.limit>0&&e.status==='Onaylandı'&&eventPhase(e)!==2:calendarMode==='review'?e.status==='Onay bekliyor':true)).sort((a,b)=>(a.e.date+a.e.start).localeCompare(b.e.date+b.e.start))
  const filtered=entries.filter(({e})=>pickedDay?e.date===pickedDay:days.includes(e.date))
  const month=d=>new Date(d).toLocaleDateString('tr',{month:'long',timeZone:'UTC'})
- const marks=days.map(d=>btn(`<small>${new Date(d).toLocaleDateString('tr',{weekday:'short',timeZone:'UTC'})}</small><b>${+d.slice(-2)}</b><span>${entries.filter(x=>x.e.date===d).length?'•':' '}</span>`,`pickedDay=pickedDay==='${d}'?'':'${d}';paintCalendar()`,'day '+(d===pickedDay?'chosen':d===today()?'now':''))).join('')
+ const marks=days.map(d=>btn(`<small>${new Date(d).toLocaleDateString('tr',{weekday:'short',timeZone:'UTC'})}</small><b>${+d.slice(-2)}</b><div class="dayCovers">${entries.filter(x=>x.e.date===d).map(({e})=>e.limit?cover(e,true):'<i>F</i>').join('')}</div>`,"pickedDay=pickedDay==='"+d+"'?'':'"+d+"';paintCalendar()",'day '+(d===pickedDay?'chosen':d===today()?'now':''))).join('')
  const list=filtered.map(({e,i},j)=>{
  const hidden=!e.limit&&db.role!==3&&e.host!==db.id
  const name=hidden?'Dolu':safe(e.title)
  const tag=hidden?e.venue:safe(clubName(e))+' · '+e.venue
- return (j&&filtered[j-1].e.date===e.date?'':`<h3>${e.date===today()?'Bugün · ':''}${formatDay(e.date)}</h3>`)+btn(`<span class="clockTime">${e.start}<small>${e.end}</small></span><span class="subject"><small>${e.limit?'Deneyim':'Fokus'}${e.status==='Onaylandı'?'':' · '+e.status}</small><strong>${name}</strong><small>${tag}</small></span><span class="fill">${e.limit?seats(e)+'/'+e.limit:'Kapalı'}${hidden?'':icon('arrow')}</span>`,hidden?'':`sessionView(${i})`,'slot '+(e.limit?'open':'closed'))
+ return (j&&filtered[j-1].e.date===e.date?'':`<h3>${e.date===today()?'Bugün · ':''}${formatDay(e.date)}</h3>`)+btn(`${e.limit?cover(e,true):""}<span class="clockTime">${e.start}<small>${e.end}</small></span><span class="subject"><small>${e.limit?'Deneyim':'Fokus'}${e.status==='Onaylandı'?'':' · '+e.status}</small><strong>${name}</strong><small>${tag}</small></span><span class="fill">${e.limit?seats(e)+'/'+e.limit:'Kapalı'}${hidden?'':icon('arrow')}</span>`,hidden?'':`sessionView(${i})`,'slot '+(e.limit?'open':'closed'))
  }).join('')
  const modes=[['all','Tümü'],['open','Açık davetler'],['mine','Benim']];if(db.role===3)modes.push(['review','Onaylar'])
  main.innerHTML=`<div class="agenda"><header>${btn('← SAL','go(0)','pill')}${btn(sumLab('points')+' kişisel puan ↗','walletInfo()','pill')}</header>
@@ -84,40 +83,40 @@ function staffAccess(reason){
  ;(db.grantLog??=[]).push(db.staffGrant);persist();walletInfo()
 }
 function eventForm(){
- show('Etkinlik aç',`<p>Atölye · ${sumLab('points')} kişisel puanın var.</p>
- ${btn(`<strong>Deneyim ${icon('arrow')}</strong><span>Dışarıdan gelenlerle bir iş yap.</span><small>3+ açık yer · ${db.rates.open} puan</small>`,'booking(true)','kind experience')}
- ${btn(`<strong>Fokus ${icon('arrow')}</strong><span>Ekibinle somut bir iş çıkar.</span><small>Kapalı · ${db.rates.closed} puan · ${accessFocus()?'Katkı doğrulandı':'Katkı gerekiyor'}</small>`,'booking(false)','kind')}
+ studioPage('Etkinlik aç',`<p>Atölye · ${sumLab('points')} kişisel puanın var.</p>
+ ${btn(`${motif(1)}<strong>Deneyim ${icon('arrow')}</strong><span>Dışarıdan gelenlerle bir iş yap.</span><small>3+ açık yer · ${db.rates.open} puan</small>`,'booking(true)','kind experience')}
+ ${btn(`${motif(3)}<strong>Fokus ${icon('arrow')}</strong><span>Ekibinle somut bir iş çıkar.</span><small>Kapalı · ${db.rates.closed} puan · ${accessFocus()?'Katkı doğrulandı':'Katkı gerekiyor'}</small>`,'booking(false)','kind')}
  ${btn('Kullanım hakkımı incele','walletInfo()','see')}`)
 }
 function booking(open){
  const key=open?'experience':'focus'
  const draft=db.drafts?.[key]||{}
  const date=pickedDay&&pickedDay>=today()?pickedDay:dayOffset(Math.max(1,weekStart))
- show(open?'Deneyim':'Fokus',`<form class="booking" onsubmit="submitEventForm(event)" data-kind="${key}">
+ studioPage(open?'Deneyim':'Fokus',`<form class="booking" onsubmit="submitEventForm(event)" data-kind="${key}">${designer(` <label class="titleField">Başlık<input name="title" required maxlength="60" placeholder="${open?'İki kahve, bir çekirdek':'Radyo pilotu provası'}"></label>`)}<div class="fields">
  <p>${open?'İlk kez gelen birinin de katılabileceği bir çalışma.':'2–15 kişi · 60 veya 90 dakika. Rutin ekip toplantıları uygun değil.'}</p>
  <label>Topluluk<select name="c">${listOptions(teamNames)}</select></label>
  <input name="other" placeholder="Diğer kulübün adı" maxlength="60" hidden>
- <label>Başlık<input name="title" required maxlength="60" placeholder="${open?'İki kahve, bir çekirdek':'Radyo pilotu provası'}"></label>
+
  <label>Ne yapacaksınız?<textarea name="task" required maxlength="230"></textarea></label>
- <label>${open?'Tek başına gelen biri nasıl katılır?':'SAL’a ne katkısı olacak?'}<textarea name="${open?'welcome':'benefit'}" required maxlength="200"></textarea></label>
- <label>${open?'Katılımcı neyle ayrılacak?':'Çıkarken elinizde ne olacak?'}<input name="output" required maxlength="150" placeholder="${open?'Kendi demleme reçetesi':'12 dakikalık pilot kaydı'}"></label>
+ ${open?'':'<label>SAL’a ne katkısı olacak?<textarea name="benefit" required maxlength="200"></textarea></label><label>Çıkarken elinizde ne olacak?<input name="output" required maxlength="150" placeholder="12 dakikalık pilot kaydı"></label>'}
  <label>Yer<select name="venue">${Object.entries(venues).map(([k,v])=>`<option value="${k}">${k} · ${v} kişi</option>`).join('')}</select></label>
  <label>Tarih<input type="date" name="date" required min="${today()}" value="${date}"></label>
  <div class="row"><label>Başlangıç<input name="start" type="time" required value="14:00"></label><label>Bitiş<input name="end" type="time" required value="15:00"></label></div>
- <div class="row"><label>Ekip<input type="number" min="${open?1:2}" name="team" value="2" required></label>
- ${open?'<label>Açık yer<input name="limit" type="number" min="3" required value="5"></label>':'<input type="hidden" name="limit" value="0">'}</div>
- <p class="charge"></p><p role="alert"></p><button class="action">Onaya gönder</button></form>
- ${btn('Puan ve katkı koşulları','walletInfo()','see')}`)
- const f=modal.querySelector('form')
+ <div class="row"><label>Ekipten kaç kişi?<input type="number" min="${open?1:2}" name="team" value="2" required></label>
+ ${open?'<label>Kaç açık yer?<input name="limit" type="number" min="3" required value="5"></label>':'<input type="hidden" name="limit" value="0">'}</div>
+ <p class="charge"></p><p role="alert"></p><button class="action">Onaya gönder</button></div></form>
+ ${btn('Puan ve katkı koşulları','walletInfo()','see')}`,'eventForm()')
+ const f=main.querySelector('.booking')
+ f.art={color:open?3:2,pattern:open?1:3,align:0,...draft.art}
  for(const [k,v] of Object.entries(draft))if(f.elements.namedItem(k))f.elements.namedItem(k).value=v
  const update=()=>{
  f.other.hidden=f.c.value!=='5';f.other.required=!f.other.hidden
- const data=Object.fromEntries(new FormData(f))
+ const data=Object.fromEntries(new FormData(f));data.art=f.art;renderArt(data)
  const cost=chargeFor({...data,limit:open?1:0})
  f.querySelector('.charge').textContent=(cost?cost+' puan ayrılacak. ':'Amfi ve Salon için önce yüz yüze görüşme yapılır. ')+(freeLab?'Test · Puan ve katkı kilitleri açık.':'Bakiyen '+sumLab('points')+' puan.')
  ;(db.drafts??={})[key]=data;persist()
  }
- f.oninput=update;update()
+ f.oninput=ev=>{if(ev?.target?.type!=='file')update()};update()
 }
 function submitBooking(e){
  e.host=db.id
@@ -135,6 +134,7 @@ function submitEventForm(ev){
  ev.preventDefault()
  const f=ev.target,e=Object.fromEntries(new FormData(f))
  for(const k of ['team','limit','c'])e[k]=Number(e[k])
+ e.art=f.art
  if(e.c!==5)e.other=''
  const issue=submitBooking(e)
  if(issue){f.querySelector('[role=alert]').textContent=issue;return}
@@ -142,7 +142,7 @@ function submitEventForm(ev){
  const i=db.events.length-1
  weekStart=Math.floor((Date.parse(e.date)-Date.parse(today()))/604800000)*7
  pickedDay='';calendarMode='all';calendarClub=-1
- saveView();sessionView(i)
+ persist();schedule();sessionView(i)
 }
 function reviewBooking(i,ok,verified,met,reason){
  const e=db.events[i]

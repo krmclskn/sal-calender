@@ -50,10 +50,11 @@ function hub(c){
  const logo=c?safe(name):'<span class="hamMark" role="img" aria-label="Hamle"></span>'
  modal.close();page=0
  main.innerHTML=`<div class="hub"><header>${btn('← Topluluklar','openClubs()','pill')}${btn('SAL','go(0)','pill')}</header>
- <div class="hubHero" style="background-color:${color}"><small>${type} · Örnek</small><h1>${logo}</h1><p>${desc}</p>
- ${c?'':'<strong>01 Masa　→　02 Ekip　→　03 Adım</strong>'}
+ <div class="hubHero" style="background-color:${color}"><span class="heroArt">${motif(c)}</span><small class="tag">${type} · Örnek</small><h1>${logo}</h1><p>${desc}</p>
+
  ${btn(db.follow.includes(c)?'✓ Takip ediyorsun':'＋ Takip et','followHub('+c+')','pill')}</div>
  <details><summary>${total} Topluluk Puanı · Hareketler</summary>${rows.map(x=>`<p>${safe(x.label)} · +${x.score}</p>`).join('')}</details>
+ ${c===0?hamleFlow():''}
  <h2>Açık davetler</h2>${eventList(c,true)||'<p>Yakında yeni davetler burada.</p>'}
  ${typeof courseList==='function'?courseList(c):''}
 
@@ -61,12 +62,13 @@ function hub(c){
  <details><summary>Son hareketler</summary>${all.map(e=>`<p>${formatDay(e.date)} · ${safe(e.title)} buluşmasına dışarıdan ${e.visits.length} kişi katıldı.</p>`).join('')}
  <p>Örnek sorumlu · ${owner}</p></details>
  <h2>Keşfet’ten devam et</h2>${[btn('Claude Code · İlk prototipini geliştir ↗','openCode()')+btn('ACM · Hata Masası ↗','sessionView(3)'),btn('AI ile ürün fotoğrafı çekmek ↗','openGuide()'),btn('Son Sinyal’i oyna ↗',"location.href='/son-sinyal.html'"),btn('MCP 1 · Protokol ↗','openMcp(0)')][c]}</div>`
+ if(!c&&document.querySelector('#hamleFlow select'))document.querySelector('#hamleFlow select').value=db.hamle?.need||0
  draw();scrollTo(0,0)
 }
 function followHub(c){db.follow=db.follow.includes(c)?db.follow.filter(i=>i!==c):db.follow.concat(c);persist();hub(c)}
 const seats=e=>new Set([...e.res,...e.visits]).size
 function eventList(c=-1,publicOnly=false){
- return db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&(c<0||e.c===c)&&(publicOnly?e.status==='Onaylandı'&&e.limit>0&&eventPhase(e)!==2:e.status==='Onaylandı'||db.role===3||e.host===db.id)).sort((a,b)=>a.e.date.localeCompare(b.e.date)).map(({e,i})=>btn(`<small class="orange">${safe(clubName(e))} · ${safe(e.status)}</small><br><strong>${safe(e.title)}</strong><br>${formatDay(e.date)} · ${e.start} · ${e.limit?seats(e)+'/'+e.limit+' dolu':'Kapalı çalışma'}`,'sessionView('+i+')')).join('')
+ return db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&(c<0||e.c===c)&&(publicOnly?e.status==='Onaylandı'&&e.limit>0&&eventPhase(e)!==2:e.status==='Onaylandı'||db.role===3||e.host===db.id)).sort((a,b)=>a.e.date.localeCompare(b.e.date)).map(({e,i})=>btn(`${cover(e,true)}<small class="orange">${safe(clubName(e))} · ${safe(e.status)}</small><br><strong>${safe(e.title)}</strong><br>${formatDay(e.date)} · ${e.start} · ${e.limit?seats(e)+'/'+e.limit+' dolu':'Kapalı çalışma'}`,'sessionView('+i+')')).join('')
 }
 const overlap=e=>db.events.some(x=>x!==e&&x.status!=='Reddedildi'&&x.date===e.date&&x.venue===e.venue&&x.start<e.end&&x.end>e.start)
 function codeFor(i,t=Date.now()){
@@ -112,7 +114,7 @@ let labTimer
 function sessionView(i,message=''){
  clearInterval(labTimer)
  const e=db.events[i],ok=e.status==='Onaylandı',mine=e.visits.includes(db.id)
- show(safe(e.title),`<small class="eventTag">${e.limit?'Deneyim':'Fokus'} · ${e.status}</small><p>${safe(clubName(e))} · ${e.venue}<br>${formatDay(e.date)} · ${e.start}–${e.end}</p><p>${safe(e.task)}</p>
+ show(safe(e.title),`${e.limit?cover(e):""}<small class="eventTag">${e.limit?'Deneyim':'Fokus'} · ${e.status}</small><p>${safe(clubName(e))} · ${e.venue}<br>${formatDay(e.date)} · ${e.start}–${e.end}</p><p>${safe(e.task)}</p>
  ${e.output?'<p>'+(e.limit?'İlk adım':'Katkı')+' · '+safe(e.welcome||e.benefit)+'</p><p>Çıktı · '+safe(e.output)+'</p>':''}
  <strong>${e.team} ekip · ${e.limit?seats(e)+'/'+e.limit+' dış yer dolu · '+e.visits.length+' katıldı':'Kapalı çalışma'}</strong>
  ${e.review?.reason?'<p>'+safe(e.review.reason)+'</p>':''}
@@ -122,6 +124,7 @@ function sessionView(i,message=''){
  ${ok&&e.limit?(db.role===1||e.host===db.id)&&eventPhase(e)===1?'<div id="eventQR"></div>':eventPhase(e)!==1?'<p>Kod etkinlik saatinde açılır ve bitişten 15 dakika sonra kapanır.</p>':mine?'':`<form onsubmit="event.preventDefault();let msg=checkIn(${i},db.id,this.pin.value);saveView();sessionView(${i},msg)"><input name="pin" required inputmode="numeric" pattern="[0-9]{6}" placeholder="6 haneli kod"><button class="action">Kodu gir</button></form>`:''}
  ${db.role===3&&e.visits.length?`<textarea placeholder="Son katılımı düzeltme nedeni"></textarea>${btn('Son katılımı geri al','correctVisit('+i+')')}`:''}
  ${ok&&e.limit?`<details><summary>Örnek kişiler ekle</summary>${['Bir kişi katılsın','Son yer dolsun','Aynı topluluktan etkinlik aç'].map((s,k)=>btn(s,'exampleEvent('+i+','+k+')')).join('')}</details>`:''}
+ ${e.c<4?btn(safe(teamNames[e.c])+' · Topluluğa git','hub('+e.c+')'):''}
  ${btn('Takvime dön','schedule()')}${btn('Test paneli','labPanel()')}`)
  const qr=document.getElementById('eventQR')
  if(qr){

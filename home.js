@@ -25,7 +25,7 @@ function questionInfo(){
 function invitationRail(){
  const cards=db.events.map((e,i)=>({e,i})).filter(({e})=>!e.past&&e.status==='Onaylandı'&&e.limit>0&&eventPhase(e)!==2).sort((a,b)=>(a.e.date+a.e.start).localeCompare(b.e.date+b.e.start)).map(({e,i})=>{
   const brand=[`<span class="hamMark"></span>`,logo(3),'Spatial Games',logo(9)][e.c]||icon('calendar')
-  return btn(`<span class="row kicker"><span class="brand">${brand}</span>${icon('arrow')}</span><b>${safe(e.title)}</b><small>${formatDay(e.date)} · ${e.start} · ${seats(e)}/${e.limit} dolu</small>`,'sessionView('+i+')','widget invite').replace('<button ','<button aria-label="'+safe(clubName(e))+' · '+safe(e.title)+' · '+formatDay(e.date)+' '+e.start+' · '+seats(e)+'/'+e.limit+' dolu" ')
+  return btn(`<span class="row kicker"><span class="brand">${e.art?cover(e,true):brand}</span>${icon('arrow')}</span><b>${safe(e.title)}</b><small>${formatDay(e.date)} · ${e.start} · ${seats(e)}/${e.limit} dolu</small>`,'sessionView('+i+')','widget invite').replace('<button ','<button aria-label="'+safe(clubName(e))+' · '+safe(e.title)+' · '+formatDay(e.date)+' '+e.start+' · '+seats(e)+'/'+e.limit+' dolu" ')
  }).join('')
  return cards?`<div class="shelf"><div class="row"><h3>Açık davetler</h3>${btn('Takvim '+icon('arrow'),'schedule()','see')}</div><div class="invites">${cards}</div></div>`:''
 }
@@ -105,7 +105,7 @@ function discovery(){
  const content=keys.map(card).join('')
  return `<div class="row"><h2>${name}</h2>${btn('← Keşfet','openShelf(-1)','tab')}</div>${topics}<div class="grid">${content||'<p>Henüz bir kayıt yok.</p>'}</div>`
  }
- return `<div class="row streamTitle"><h2>Keşfet</h2>${btn('Topluluklar '+icon('arrow'),'openClubs()','see')}</div>
+ return `<div class="row streamTitle"><h2>Keşfet</h2></div>
  <div class="quick">${btn('Katıldıklarım','openShelf(-2)','tab')}${btn('Rotalar','routeMap()','tab')}${btn('Eğitimler','openShelf(3)','tab')}${btn('Yarışmalar','openShelf(5)','tab')}</div>
  ${invitationRail()}${shelves.map(row).join('')}`
 }

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const mock={escapeText:String,window:{addEventListener(){}},crypto:global.crypto,assert,console,location:{replace(){}},localStorage:{getItem(){return this.value??null},setItem(k,v){this.value=v}},today:()=> '2026-12-26',locked:()=>false}
-vm.runInNewContext(['preview','community','journeys','daily','competitions','calendar','home'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['preview','community','journeys','daily','competitions','calendar','home','studio'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
 const catalog=Array(12).fill(null).concat(programs.map(specFor));db.strict=true;initEvents()
 const action=(op,args={})=>labRPC('sal_club_action',{op,args})
 let quest=13
@@ -73,6 +73,19 @@ prepare(0);dailyData();swapQuestion=()=>{}
 respond(0,0);respond(1,1);respond(2,2)
 assert.match(questionCard(),/Bugünlük bu kadar/);assert.equal(sumLab('points'),3)
 assert.ok(!questionCard().includes('button'))
+prepare(0);initEvents();db.strict=true
+record('points','Katkı',10)
+const openEntry={...base,limit:5,art:{color:4,pattern:3,align:1}}
+delete openEntry.output;delete openEntry.benefit
+assert.equal(submitBooking(openEntry),'')
+assert.ok(cover(db.events.at(-1)).includes('pos1'))
+assert.equal(sumLab('points'),0)
+db.hamle={idea:'Deneme',mode:'0',need:'1'}
+assert.match(hamleFlow(),/Ekibini kur/)
+db.hamle.partner=1
+assert.match(hamleFlow(),/Denemeyi başlat/)
+db.hamle.plan='Pilot';db.hamle.end=dayOffset(7);db.hamle.result='Başarılı'
+assert.match(hamleFlow(),/İlk adım tamam/)
 console.log('Fokus, Deneyim, contribution, refund, review, daily flow OK')
 console.log('5-step course, duplicate awards, capacity, time, stamp, gift, reset OK')
 `,mock)

@@ -436,7 +436,7 @@ function render(){
  let head=`<header><button class="logo" onclick="go(0)"><img alt="SAL" src="/sal.png"></button><div class="row"><button class="pill" onclick="go(4)">${icon('star')} ${level()}</button><button class="avatar" aria-label="Profil" onclick="go(4)">${account?escapeText(account.email[0].toUpperCase()):icon('user')}</button></div></header>`
  let current=Object.keys(state.active).find(k=>!state.pending[k])??Object.keys(state.pending)[0]??'0'
  main.innerHTML=head+(page===4?profile():`
- <div class="top">${ticket()}${inLab?homeFlow(current):widgets(current)}${inLab?"":clubWidget()}${spatialWidget()}</div>
+ <div class="top">${ticket()}${inLab?homeFlow(current):widgets(current)}${inLab?btn('<strong>Topluluklar</strong><span>'+logo(3)+logo(9)+'<b>H</b><b>SG</b></span>','openClubs()','clubBar communityHome'):clubWidget()}${spatialWidget()}</div>
  <section id="explore" aria-label="Keşfet">${exploreHTML()}</section>`)
 
 
@@ -766,6 +766,7 @@ function toggleClub(id){
 }
 
 function openClubs(){
+ if(inLab)return directory()
  modal.close()
  fetchFav();homeY=scrollY
  if(location.hash!=="#topluluklar")history.pushState({clubs:true},'','#topluluklar')

@@ -108,3 +108,59 @@ dialog button,dialog summary,.hub button{min-height:44px}
 dialog .pill{min-width:44px}
 .top .doneToday{background:transparent;justify-content:center;font-weight:400;color:#ccc;min-height:30px;padding:5px 0}
 @media(min-width:660px){.hub .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.communityHome span b,.emblem{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;color:black;background:var(--lilac);border:2px solid var(--tile);margin-left:-8px;font:bold 13px Arial}
+.communityHome span b:first-of-type{background:#ff582d;font-size:18px}
+.directory h1,.studio h1{font-size:36px;letter-spacing:-2px;margin:0}
+.monthly,.duo,.milestones,.designOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feature{text-align:left;font-size:13px;font-weight:bold;align-self:start}
+.feature>span:last-child{display:block;margin:8px 0 4px}
+.cover{display:block;position:relative;overflow:hidden;isolation:isolate;border-radius:17px;aspect-ratio:1;container-type:inline-size;width:100%;text-align:left}
+.cover .motif,.cover img{position:absolute;width:100%;height:100%;top:42%;left:0;margin:0}
+.cover img{top:0;object-fit:cover;filter:brightness(.62)}
+.cover b{position:absolute;top:7%;left:6%;width:88%;font-weight:800;letter-spacing:-.06em;line-height:.97;overflow-wrap:anywhere;text-wrap:balance}
+.cover small{position:absolute;bottom:5%;left:6%;background:#090909;color:white;font:bold 6.4cqw monospace;border-radius:30px;padding:3% 5%}
+.pos1 b{top:48%;transform:translateY(-50%);text-align:center}.pos1 .motif{top:70%}
+.pos2 b{top:auto;bottom:7%;text-align:right}.pos2 .motif{top:-50%}.pos2 small{bottom:auto;top:6%}
+.mini{width:44px;flex:none;border-radius:11px}.mini .motif{top:0}
+.dayCovers{width:100%;display:grid;gap:3px;justify-items:center}
+.dayCovers .mini,.dayCovers i{height:auto;width:80%;border-radius:6px;aspect-ratio:1}
+.dayCovers i{display:grid;place-items:center;color:white;background:#1c1c20;font:bold 13px monospace}
+.days{align-items:start}.day{padding-bottom:5px}.slot{gap:9px;padding:12px}.clockTime{font-size:13px}
+dialog>.cover{width:min(200px,65%);margin:0 auto 16px}
+.communityRow,.member{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:15px 0;border-bottom:1px solid #333}
+.communityRow strong{font-size:18px}.communityRow small,.member small{display:block;color:#ccc;font-size:13px;margin-top:5px}
+.emblem{margin:0;width:52px;height:52px;flex:none}.emblem img{width:100%;margin:0;border-radius:50%;background:white}.emblem .hamMark{width:85%}.communityRow:first-child .emblem{background:#ff582d}
+.hubHero,.studio .kind{position:relative;isolation:isolate}
+.heroArt{position:absolute;right:-8%;top:0;width:47%;color:#090909;z-index:-1}
+.hubHero h1{max-width:65%}.hubHero .hamMark{width:85%}.hubHero p{max-width:65%}.heroArt svg{width:100%}
+.milestones{grid-template-columns:repeat(3,1fr);gap:6px}.milestones button,.duo label,.photoPick,.designOptions button{background:var(--tile);border-radius:15px;font-weight:bold;padding:12px;cursor:pointer}
+.milestones small{display:block;font:12px monospace;margin-bottom:4px}.milestones [aria-pressed=true],.duo label:has(:checked){background:var(--lilac);color:#090909}
+.milestones button:disabled{color:#999}
+.pathForm{margin-top:20px}.pathForm h3{overflow-wrap:anywhere}.duo label{display:flex;align-items:center;gap:5px;font-size:13px}.member{cursor:pointer}.member:has(:checked){color:var(--acid)}
+.directory input,.studio :is(input,select,textarea):not([type=file]),.pathForm :is(textarea,select){width:100%;padding:14px 12px;min-height:46px;background:var(--tile);color:white;border-radius:14px;margin:8px 0 18px;font-size:16px;min-width:0;box-sizing:border-box}
+.directory input{margin:20px 0 6px}.pathForm textarea{min-height:94px}.studio{max-width:780px;margin:auto}.studio .kind{overflow:hidden;padding:25px 16px;gap:16px}.kind .motif{position:absolute;width:40%;right:-11%;bottom:-29%;z-index:-1}.kind strong{max-width:85%}.kind span,.kind small{max-width:70%}
+.booking{display:grid;gap:24px;margin-top:20px;align-items:start}.booking>*{min-width:0}.fields p:first-child{margin-top:0}
+#artPreview{width:min(100%,285px);margin:auto}.studio h2{font-size:21px;margin:18px 0 12px}.designOptions{display:flex;gap:6px;margin:7px 0}.designOptions button{min-width:0;min-height:44px;flex:1;display:grid;place-items:center;padding:5px;border:2px solid transparent}
+.designOptions [aria-pressed=true]{border-color:var(--paper)}.designOptions span{width:100%;height:100%;border-radius:9px}.designOptions svg{height:32px;width:32px}.photoPick{display:block;text-align:center;position:relative;overflow:hidden}.photoPick input{position:absolute;inset:0;opacity:0;width:100%}.photoPick:focus-within{outline:2px solid var(--lilac)}
+@media(min-width:660px){.monthly{grid-template-columns:repeat(4,minmax(0,1fr))}.booking{grid-template-columns: .92fr 1.08fr;gap:36px}.booking aside{position:sticky;top:15px}.heroArt{top:-12%;width:43%}.dayCovers .mini,.dayCovers i{width:56px}.studio .kind{min-height:210px}}
+@media(max-width:380px){.slot{gap:6px}.slot .mini{width:34px}.slot .fill svg{display:none}.studio .row label{font-size:13px}.heroArt{top:10%}}
+.heroArt .motif,.studio .kind .motif{aspect-ratio:1;height:auto;display:block}
+.heroArt{top:50%;transform:translateY(-50%);right:-10%;width:48%}
+.studio .kind .motif{width:42%;bottom:-12%;right:-13%}
+.pathForm input[type=radio]{width:18px;height:18px;margin:0;flex:none;accent-color:#090909}
+.pathForm .member input{accent-color:var(--lilac)}
+.communityHome span{align-items:center}.communityHome span img{margin-block:0}
+.studio .kind strong{max-width:66%}
+#artPreview .cover{margin:0}
+.booking .titleField{display:block;font-weight:bold}
+.booking .titleField input{margin-top:8px}
+.hub .heroArt+.tag{max-width:64%;display:block}
+.studio .cover.pos1 b,.studio .cover.pos2 b{text-shadow:0 0 transparent}
+.hub .pathForm select{cursor:pointer}
+@media(max-width:360px){.duo label{padding:10px 7px}.studio .kind small{font-size:11px}.hubHero h1{font-size:28px}}
+.hub .box>.mini{float:right;width:62px;margin-left:8px}
+.studio .see{min-height:44px}
+.cover.pos2 .motif{top:-61%}
+.cover.pos1 .motif{top:77%}
+.cover.pos0 .motif{top:46%}
+.cover.mini .motif{top:0}
