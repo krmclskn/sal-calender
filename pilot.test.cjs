@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const mock={escapeText:String,window:{addEventListener(){}},crypto:global.crypto,assert,console,location:{replace(){}},localStorage:{getItem(){return this.value??null},setItem(k,v){this.value=v}},today:()=> '2026-12-26',locked:()=>false}
-vm.runInNewContext(['preview','community','journeys','daily','competitions','calendar','home','studio','teams'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['preview','community','journeys','daily','competitions','calendar','home','studio','teams','bulletin'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
 const catalog=Array(12).fill(null).concat(programs.map(specFor));db.strict=true;initEvents()
 const action=(op,args={})=>labRPC('sal_club_action',{op,args})
 let quest=13
@@ -112,6 +112,17 @@ for(let c=0;c<4;c++){
 db.role=0
 assert.equal(canEditClub(0),false)
 assert.equal(canEditClub(-5),false)
+db.posts=[{c:2,title:'Test',hidden:true},{c:1,title:'Kahve'},{c:2,title:'Oyun',pin:true}]
+assert.match(bulletin(2),/Oyun/)
+assert.doesNotMatch(bulletin(2),/Kahve|Test/)
+togglePost(0,false)
+assert.ok(db.posts[0].hidden)
+db.role=7
+bulletinEditor=()=>{}
+togglePost(0,false)
+togglePost(0,true)
+assert.equal(clubPosts(2)[0].title,'Test')
+assert.equal(db.posts[2].pin,false)
 console.log('Hamle team management and club permissions OK')
 console.log('Fokus, Deneyim, contribution, refund, review, daily flow OK')
 console.log('5-step course, duplicate awards, capacity, time, stamp, gift, reset OK')

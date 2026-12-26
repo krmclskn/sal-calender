@@ -226,3 +226,28 @@ dialog .member+label:not(.member){display:block;margin-top:18px}.requestState{ov
 .top .agenda{margin:0}
 .hubHero:has(.hamMark) .heroArt{height:100%;aspect-ratio:auto;background-position:60% center}.feature .bill>span:last-child small{display:none}
 .top .studioHome{justify-content:space-between}.hub .box:has(>small){display:flex;align-items:center;justify-content:space-between;gap:12px}.hub .box>small{color:var(--lilac)}
+.desk{max-width:760px;margin:auto;padding-bottom:50px;overflow-wrap:anywhere}
+.deskHead,.deskRow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.deskHead{background:#121212;padding:16px;border-radius:18px}
+.deskHead img{width:110px}
+.desk h1{font-size:36px;letter-spacing:-1.8px;margin:20px 0}
+.desk h2{font-size:21px;margin:24px 0 12px}
+.desk small,.desk p{color:var(--lilac)}
+.templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.format{background:var(--lilac);color:#111;position:relative;text-align:left;border-radius:16px;overflow:hidden;padding:14px;min-height:146px;display:flex;flex-direction:column;justify-content:end}
+.format:nth-child(2){background:var(--acid)}.format:nth-child(3){background:#ff794f}.format:last-child{background:var(--paper)}
+.format b{font-size:22px;letter-spacing:-1px}.format small{color:inherit;margin-top:3px}
+.format svg{position:absolute;width:80px;right:-6px;top:-9px}
+.desk article,.deskRow,.compose{background:var(--tile);padding:16px;border-radius:16px;margin-top:9px;width:100%;text-align:left}
+.desk article strong{display:block;margin:10px 0;font-size:20px}
+.desk article div{display:flex;gap:6px;flex-wrap:wrap}
+.desk .tab{background:#343438;padding:10px;font-size:13px}
+.deskRow small{flex:none}
+.compose label{display:block;margin:0 0 14px}
+.compose :is(input,textarea,select){display:block;width:100%;color:white;background:#303035;padding:13px;border-radius:11px;margin:6px 0}
+.compose textarea{min-height:91px}
+.compose .action,.desk .action{background:var(--acid);color:#101010}
+.top .agenda{grid-column:1/-1;max-width:100%;min-width:0}
+.top .widgets{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:660px){.templates{grid-template-columns:repeat(4,minmax(0,1fr))}.top:has(.daily){grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
+.templates .format svg{width:80px;height:80px}.top .agenda{padding:3px 0}.agenda .planStrip{margin-top:9px}.deskHead{min-height:78px}.desk .format{min-width:0}

@@ -276,7 +276,7 @@ async function cash(op,token){
 }
 function profile(){
  if(!account)return '<button class="action" onclick="signIn()">Giriş yap veya hesap oluştur</button>'
- return `${inLab?btn("Test paneli · "+roles[db.role]+" ↗","labPanel()"):""}<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}${betweenLinks()}${inLab?btn("Katıldıklarım","go(0);openShelf(-2)")+btn("Quest rotaları","routeMap()")+btn("Yarışmalar","go(0);openShelf(5)")+btn("Hamle · Ekiplerim","myTeams()")+btn("Hamle · Ekip isteklerim","teamBoard(0)")+btn("Yanıtlarım ve izinler","answerHistory()")+btn("Topluluklar","openClubs()")+labProgress():""}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
+ return `${inLab?btn("Test paneli · "+roles[db.role]+" ↗","labPanel()"):""}<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}${betweenLinks()}${inLab?(db.role>=5?btn("Bülteni yönet","bulletinEditor("+(db.role-5)+")"):"")+btn("Katıldıklarım","go(0);openShelf(-2)")+btn("Quest rotaları","routeMap()")+btn("Yarışmalar","go(0);openShelf(5)")+btn("Hamle · Ekiplerim","myTeams()")+btn("Hamle · Ekip isteklerim","teamBoard(0)")+btn("Yanıtlarım ve izinler","answerHistory()")+btn("Topluluklar","openClubs()")+labProgress():""}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
  ${state.admin?'<button class="action" onclick="builder()">Quest oluştur</button>'+state.queue.map(item=>`<div class="box">${escapeText(catalog[item.quest][0])}<p>${escapeText(item.note)}</p><button class="action" onclick="run('approve',{revision:'${item.revision}'})">Onayla</button><button class="action" onclick="run('return',{feedback:inLab?prompt('Düzeltme notu'):'',revision:'${item.revision}'})">Düzeltme iste</button></div>`).join(''):''}
  <button class="action" onclick="client.auth.signOut().then(()=>location.reload())">Çıkış yap</button>`
 }
@@ -314,7 +314,7 @@ function draw(){
  })
 }
 let page=0,filter='Tümü'
-const poster=i=>`<div class="poster" style="background:${colors[i%12].split(' ')[0]};color:#100e11"><canvas width="400" height="444" data-id="${i}"></canvas><div class="title" style="font-size:${catalog[i][0].length>18?10.8:14}cqw">${escapeText(catalog[i][0]).replace('Perfect Week','Perfect<br>Week').replace('One Frame','One<br>Frame')}</div><span class="badge">${locked(i)?'Müdavim':state.done[i]?'✓ Tamamlandı':state.pending[i]?'Onayda':state.active[i]?'● Devam ediyor':catalog[i][1]}</span></div>`
+const poster=(i,item=catalog[i])=>`<div class="poster" style="background:${colors[i%12].split(' ')[0]};color:#100e11"><canvas width="400" height="444" data-id="${i}"></canvas><div class="title" style="font-size:${item[0].length>18?10.8:14}cqw">${escapeText(item[0]).replace('Perfect Week','Perfect<br>Week').replace('One Frame','One<br>Frame')}</div><span class="badge">${locked(i)?'Müdavim':state.done[i]?'✓ Tamamlandı':state.pending[i]?'Onayda':state.active[i]?'● Devam ediyor':item[1]}</span></div>`
 const dots=n=>'<div class="dots">'+Array.from({length:7},(_,j)=>'<i class="'+(j<n?'done':'')+'"></i>').join('')+'</div>'
 
 let flipped=false

@@ -56,7 +56,7 @@ function hub(c){
  ${btn(db.follow.includes(c)?'✓ Takip ediyorsun':'＋ Takip et','followHub('+c+')','pill')}</div>
  <details><summary>${total} Topluluk Puanı · Hareketler</summary>${rows.map(x=>`<p>${safe(x.label)} · +${x.score}</p>`).join('')}</details>
  ${invitationRail(c)}
- ${canEditClub(c)?btn("Bültene ekle","bulletinEditor("+c+")","action"):""}
+ ${canEditClub(c)?btn("Bülteni yönet","bulletinEditor("+c+")","action"):""}
  ${bulletin(c)}
  ${c===0?`<div class="teamPaths">${btn('Ekibe katıl','teamBoard()','tab')}${btn('Fikir paylaş','projectForm()','tab')}</div>${ownerLink()}${teamShelf()}${db.hamle?hamleFlow():''}`:''}
 
@@ -165,50 +165,12 @@ function pilotRoute(){
  if(route==='calendar')schedule()
  if(route==='competitions')show('Yarışmalar',[0,1,2].map(contestCard).join(''))
  if(route==='panel')labPanel()
+ if(route==='admin')db.role>=5?bulletinEditor(db.role-5):db.role===3?bulletinEditor(2):labPanel()
 }
 
-function bulletin(c){
- const posts=(db.posts||[]).map((p,i)=>({...p,i})).filter(p=>p.c===c).reverse()
- if(!posts.length)return ''
- return '<h2>Topluluk bülteni</h2>'+posts.map(p=>btn('<span>'+safe(p.title)+'</span><small>'+(p.answers?p.choice==null?'Test':'Yanıtlandı':'Duyuru')+'</small>','readPost('+p.i+')')).join('')
-}
-function bulletinEditor(c){
- if(!canEditClub(c))return
- show(clubsLive[c][0],'<p>Bültene ne eklemek istiyorsun?</p>'+
- btn('Etkinlik · Deneyim','clubDraft('+c+',true)')+btn('Quest','clubDraft('+c+',false)')+
- btn('Kısa test','postForm('+c+',true)')+btn('Duyuru','postForm('+c+',false)'))
-}
-function clubDraft(c,eventType){
- if(!canEditClub(c))return
- if(eventType){
- booking(true)
- const sel=main.querySelector('.booking select[name=c]')
- sel.value=c;sel.dispatchEvent(new Event('input',{bubbles:true}))
- }else{
- builder()
- const sel=modal.querySelector('select[name=community]');sel.value=c
- for(const option of sel.options)option.disabled=!option.selected
- }
-}
-function postForm(c,quiz){
- if(!canEditClub(c))return
- show(quiz?'Kısa test':'Duyuru',`<form onsubmit="publishPost(event,${c},${quiz})">
- <label>Başlık<input required maxlength="56" name="headline"></label>
- <label>${quiz?'Soru':'Metin'}<textarea required maxlength="600" name="body"></textarea></label>
- ${quiz?'<label>A<input name="a" required maxlength="80"></label><label>B<input name="b" required maxlength="80"></label><label>Doğru cevap<select name="correct"><option value="0">A</option><option value="1">B</option></select></label>':''}
- <button class="action">Bültende yayınla</button></form>`)
-}
-function publishPost(ev,c,quiz){
- ev.preventDefault()
- if(!canEditClub(c))return
- const f=Object.fromEntries(new FormData(ev.target))
- const p={c,title:f.headline.trim(),body:f.body.trim()}
- if(quiz){p.answers=[f.a.trim(),f.b.trim()];p.correct=+f.correct}
- if(!p.title||!p.body||p.answers?.some(a=>!a))return
- db.posts??=[];db.posts.push(p);persist();hub(c)
-}
 function readPost(i,choice){
  const p=db.posts[i]
+ if(p.hidden)return
  if(p.answers&&p.choice==null&&[0,1].includes(choice)){p.choice=choice;persist();hub(p.c)}
  const test=!p.answers?'':p.choice==null?p.answers.map((a,k)=>btn(safe(a),'readPost('+i+','+k+')')).join(''):
  '<p>'+(p.choice===p.correct?'Doğru bildin · ':'Doğru cevap · ')+safe(p.answers[p.correct])+'</p>'

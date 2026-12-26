@@ -29,7 +29,7 @@ function persist(){
  }
  catch{alert('Test kaydı saklanamadı. Depolama alanını kontrol et.');throw Error('storage')}
 }
-function changeLab(fields){Object.assign(db,fields);persist();location.replace(fields.login===true&&location.search?location.pathname+location.search:'/')}
+function changeLab(fields){Object.assign(db,fields);persist();location.replace(fields.role>=5?'/?view=admin':fields.login===true&&location.search?location.pathname+location.search:'/')}
 function record(key,label,points=0,stamps=0,club=null,score=0){
  db.ledger[key]??={label,points,stamps,club,score,user:db.id,date:new Date().toISOString()}
 }

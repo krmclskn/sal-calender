@@ -88,8 +88,9 @@ function eventForm(){
  ${btn(`${motif(3)}<strong>Fokus ${icon('arrow')}</strong><span>Ekibinle somut bir iş çıkar.</span><small>Kapalı · ${db.rates.closed} puan · ${accessFocus()?'Katkı doğrulandı':'Katkı gerekiyor'}</small>`,'booking(false)','kind')}
  ${btn('Kullanım hakkımı incele','walletInfo()','see')}`)
 }
-function booking(open){
- const key=open?'experience':'focus'
+function booking(open,club=-1){
+ const editing=canEditClub(club)
+ const key=editing?'bulletin'+club:open?'experience':'focus'
  const draft=db.drafts?.[key]||{}
  const date=pickedDay&&pickedDay>=today()?pickedDay:dayOffset(Math.max(1,weekStart))
  studioPage(open?'Deneyim':'Fokus',`<form class="booking" onsubmit="submitEventForm(event)" data-kind="${key}">${designer(` <label class="titleField">Başlık<input name="title" required maxlength="60" placeholder="${open?'İki kahve, bir çekirdek':'Radyo pilotu provası'}"></label>`)}<div class="fields">
@@ -112,6 +113,19 @@ function booking(open){
  if(db.role>=5){
  f.c.value=db.role-5
  for(const option of f.c.options)option.disabled=!option.selected
+ }
+ if(editing){
+ f.c.value=club
+ for(const option of f.c.options)option.disabled=!option.selected
+ f.dataset.club=club
+ f.querySelector('.fields .action').textContent='Önizle'
+ const back=main.querySelector('header button')
+ back.textContent='← Bülten';back.onclick=()=>bulletinEditor(club)
+ if(!draft.title&&club===2){
+ f.elements.namedItem('title').value='Yeni bölüm testi'
+ f.task.value='Yeni bölümü oyna ve ilk takıldığın anı tasarımcıya göster.'
+ f.art.color=2;f.art.pattern=2
+ }
  }
  const update=()=>{
  f.other.hidden=f.c.value!=='5';f.other.required=!f.other.hidden
@@ -141,6 +155,13 @@ function submitEventForm(ev){
  for(const k of ['team','limit','c'])e[k]=Number(e[k])
  e.art=f.art
  if(e.c!==5)e.other=''
+ if(f.dataset.club){
+ if(!canEditClub(e.c)||e.c!==+f.dataset.club)return
+ const issue=quality(e)
+ if(issue){f.querySelector('[role=alert]').textContent=issue;return}
+ previewBooking(e,f)
+ return
+ }
  const issue=submitBooking(e)
  if(issue){f.querySelector('[role=alert]').textContent=issue;return}
  delete db.drafts[f.dataset.kind]

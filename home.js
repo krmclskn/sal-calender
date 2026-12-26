@@ -5,7 +5,7 @@ function homeFlow(current){
  const later=!slots.length
  if(later)slots.push(...upcoming)
  let first=''
- const agenda=slots.length?`<section class="agenda"><div class="row"><strong>${later?'Yaklaşanlar':'Bugün'} · ${slots.length}</strong>${btn('Takvim '+icon('arrow'),'schedule()','see')}</div><div class="planStrip">${slots.map(({e,i})=>{
+ const agenda=slots.length?`<section class="agenda"><div class="row"><strong>${later?'Yaklaşanlar':'Bugün'} · ${slots.length}</strong></div><div class="planStrip">${slots.map(({e,i})=>{
  const action=later?formatDay(e.date):eventPhase(e)!==1||!e.limit?e.venue:db.role===1||e.host===db.id?'Kodu göster':e.visits.includes(db.id)?'Katıldın':'Kodu gir'
  return btn(`<small>${e.start} · ${safe(action)}</small><strong>${safe(e.title)}</strong>`,'sessionView('+i+')','planTile')
  }).join('')}</div></section>`:''
@@ -16,7 +16,7 @@ function homeFlow(current){
    first=focus('Devam et',title,JSON.parse(db.kv[k]).done.length+' / '+n+' adım',fn)
   }
  }
- return (agenda||widgets(current,first))+questionCard()
+ return widgets(current,first)+questionCard()+agenda
 }
 function questionInfo(){
  const [,,why]=dailyData(),day=today(),a=db.answers[day]
