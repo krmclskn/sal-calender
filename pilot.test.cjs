@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const mock={escapeText:String,window:{addEventListener(){}},crypto:global.crypto,assert,console,location:{replace(){}},localStorage:{getItem(){return this.value??null},setItem(k,v){this.value=v}},today:()=> '2026-12-26',locked:()=>false}
-vm.runInNewContext(['preview','community','journeys','daily','competitions','calendar','home','studio'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['preview','community','journeys','daily','competitions','calendar','home','studio','teams'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n')+`
 const catalog=Array(12).fill(null).concat(programs.map(specFor));db.strict=true;initEvents()
 const action=(op,args={})=>labRPC('sal_club_action',{op,args})
 let quest=13
@@ -86,6 +86,23 @@ db.hamle.partner=1
 assert.match(hamleFlow(),/Denemeyi başlat/)
 db.hamle.plan='Pilot';db.hamle.end=dayOffset(7);db.hamle.result='Başarılı'
 assert.match(hamleFlow(),/İlk adım tamam/)
+db.projects=[{owner:db.id,title:'Demo',skills:['Tasarım','Yazılım'],requests:[]}]
+refreshOwner=()=>{}
+addCandidate(0,'Ada','Tasarım','not')
+addCandidate(0,'Ece','Tasarım','')
+teamDecision(0,0,'accepted')
+assert.deepEqual(Object.keys(listings()[0].roles),['Yazılım'])
+assert.equal(waiting(db.projects[0]).length,0)
+toggleProject(0)
+assert.equal(listings().length,openTeams.length)
+toggleProject(0)
+addCandidate(0,'Can','Yazılım','')
+teamDecision(0,2,'accepted')
+assert.equal(listings().length,openTeams.length)
+globalThis.confirm=()=>true
+teamDecision(0,0,'removed')
+assert.deepEqual(Object.keys(listings()[0].roles),['Tasarım'])
+console.log('Hamle team management OK')
 console.log('Fokus, Deneyim, contribution, refund, review, daily flow OK')
 console.log('5-step course, duplicate awards, capacity, time, stamp, gift, reset OK')
 `,mock)

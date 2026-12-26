@@ -178,3 +178,12 @@ dialog>.cover{width:min(200px,65%);margin:0 auto 16px}
 dialog .member input[type=radio]{margin:0;width:19px;height:19px;flex:none;accent-color:var(--acid)}
 dialog .member+label:not(.member){display:block;margin-top:18px}.requestState{overflow-wrap:anywhere;padding:14px 0}
 .teams .tracks{padding-bottom:6px}.teams h3{margin:0}.teamBoard header{margin-bottom:25px}
+.skills{display:flex;gap:7px;flex-wrap:wrap}
+.skills label{display:flex;align-items:center;gap:6px;border-radius:24px;background:#29292d;padding:10px 13px;min-height:44px;cursor:pointer}
+.skills label:has(:checked){background:var(--lilac);color:#090909}
+.skills input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#090909}
+.teamArt strong,.teamCopy,.teamCard,.requestState,dialog h2{overflow-wrap:anywhere}
+.teamArt strong{z-index:1}.teamArt{isolation:isolate}
+.teamBoard .teamPaths{margin-bottom:14px}.requestState .tab:first-child{background:var(--acid);color:#090909}
+.founder [role=alert]{color:var(--lilac)}
+.teamSteps{display:flex;gap:6px}.teamSteps b{background:var(--tile);border-radius:16px;padding:10px 4px;text-align:center;flex:1;font-size:13px;color:var(--lilac)}

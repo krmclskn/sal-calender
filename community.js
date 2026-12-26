@@ -54,7 +54,7 @@ function hub(c){
 
  ${btn(db.follow.includes(c)?'✓ Takip ediyorsun':'＋ Takip et','followHub('+c+')','pill')}</div>
  <details><summary>${total} Topluluk Puanı · Hareketler</summary>${rows.map(x=>`<p>${safe(x.label)} · +${x.score}</p>`).join('')}</details>
- ${c===0?`<div class="teamPaths">${btn('Ekibe katıl','teamBoard()','tab')}${btn(db.hamle?'Masama dön':'Fikrim var',"document.getElementById('hamleFlow').scrollIntoView({behavior:'smooth'})",'tab')}</div>${teamShelf()}${hamleFlow()}`:''}
+ ${c===0?`<div class="teamPaths">${btn('Ekibe katıl','teamBoard()','tab')}${btn('Fikir paylaş','projectForm()','tab')}</div>${ownerLink()}${teamShelf()}${db.hamle?hamleFlow():''}`:''}
  <h2>Açık davetler</h2>${eventList(c,true)||'<p>Yakında yeni davetler burada.</p>'}
  ${typeof courseList==='function'?courseList(c):''}
 
