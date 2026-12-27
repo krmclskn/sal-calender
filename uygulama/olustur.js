@@ -7,7 +7,7 @@ const SABLONLAR=[
  {ad:'Alışkanlık',renk:2,desen:0,ne:'Her gün küçük bir kayıt',v:{tur:'Alışkanlık',ad:'Beş Gün, Beş Eskiz',ozet:'Her gün aynı masadan tek çizim.',sure:'5 gün',adimlar:['Birinci gün','İkinci gün','Üçüncü gün','Dördüncü gün','Beşinci gün'].map(t=>({t,m:'Beş dakika, silgi yok.',tip:'foto',adet:1}))}},
  {ad:'Boş sayfa',renk:5,desen:6,ne:'Kendin kur',v:{tur:'Quest',ad:'',ozet:'',sure:'',adimlar:[]}}
 ]
-const yayinlayabilir=()=>[-1,0,1,2,3].filter(toplulukYetkisi)
+const yayinlayabilir=()=>[-1,...TOPLULUKLAR.keys()].filter(toplulukYetkisi)
 const TS=()=>db.taslak.is
 const taslakIs=()=>TS()?{...TS(),id:'taslak',ozelMi:true,ad:TS().ad||'Adsız iş'}:null
 const tsYaz=(k,v)=>{TS()[k]=v;persist()}
@@ -25,6 +25,8 @@ function sablonSec(i){
  delete db.is.taslak;persist();git('/olustur/duzenle')
 }
 let acikAdim=0
+// Hepsi açıkken birine basmak onu dışarıda bırakır; hiç kimse kalmazsa yeniden herkese açılır.
+function kimAc(k){const t=TS(),h=Object.keys(PROFILLER),v=t.kim?.length?t.kim:h,y=v.includes(k)?v.filter(x=>x!==k):[...v,k];t.kim=y.length===h.length?[]:y;persist();tazele()}
 sayfa('/olustur/duzenle',()=>{
  const t=TS();if(!t){git('/olustur',true);return}
  const c=yayinlayabilir()
@@ -32,7 +34,9 @@ sayfa('/olustur/duzenle',()=>{
  <label class="alan">Adı<input maxlength="40" value="${kacis(t.ad)}" placeholder="Kısa ve merak uyandıran" oninput="tsYaz('ad',this.value);document.querySelector('.onizle').innerHTML=kapak(TS())"></label>
  <label class="alan">Tek cümlede ne?<textarea rows="2" maxlength="160" placeholder="Bir renk seç. Gün bitmeden onu üç yerde bul." oninput="tsYaz('ozet',this.value)">${kacis(t.ozet)}</textarea></label>
  <div class="ikili"><label class="alan">Tür<select onchange="tsYaz('tur',this.value)">${liste(['Quest','Görev','Eğitim','Araştırma','Açık iş','Alışkanlık','Birlikte'],x=>`<option ${x===t.tur?'selected':''}>${x}</option>`)}</select></label><label class="alan">Süre<input maxlength="14" value="${kacis(t.sure)}" placeholder="45 dk" oninput="tsYaz('sure',this.value)"></label></div>
- <label class="alan">Kim açıyor?<select onchange="tsYaz('c',+this.value)">${liste(c,x=>`<option value="${x}" ${x===t.c?'selected':''}>${TAD(x)}</option>`)}</select></label></div></div>
+ <label class="alan">Kim açıyor?<select onchange="tsYaz('c',+this.value)">${liste(c,x=>`<option value="${x}" ${x===t.c?'selected':''}>${TAD(x)}</option>`)}</select></label>
+ <label class="alan">Başka bir toplulukla ortak mı?<select onchange="tsYaz('ortak',this.value===''?null:+this.value)"><option value="">Yalnız biz</option>${liste([...TOPLULUKLAR.keys()].filter(x=>x!==t.c),x=>`<option value="${x}" ${x===t.ortak?'selected':''}>${TAD(x)}</option>`)}</select></label>
+ <div class="kimSec" role="group" aria-label="Kime açık?"><span class="alanBas">Kime açık?</span><div class="suzgec sar">${liste(Object.entries(PROFILLER),([k,a])=>dug(a,`kimAc('${k}')`,'tab',`aria-pressed="${!t.kim?.length||t.kim.includes(k)}"`))}</div></div></div></div>
  ${bolum('Adımlar',`<div id="tsAdimlar">${adimEditoru()}</div>`,`<small>${t.adimlar.length} adım</small>`)}
  ${bolum('Karşılığı',`<div class="secimler" role="group" aria-label="Damga">${[0,1,2].map(n=>`<button type="button" aria-pressed="${t.damga===n}" onclick="tsYaz('damga',${n});tazele()"><b>${n?'+'+n+' damga':'Damgasız'}</b><small>${['İz bırakır','Yarım saat ve kanıt','Birkaç gün ve kanıt'][n]}</small></button>`).join('')}</div>
  <div class="secimler iki" role="group" aria-label="Onay"><button type="button" aria-pressed="${t.onay==='sorumlu'||t.damga>0}" onclick="tsYaz('onay','sorumlu');tazele()"><b>Ben onaylarım</b><small>Teslimleri tek tek görürsün</small></button><button type="button" aria-pressed="${t.onay==='kendi'&&!t.damga}" ${t.damga?'disabled':''} onclick="tsYaz('onay','kendi');tazele()"><b>Kendiliğinden biter</b><small>${t.damga?'Damgalı işte onay şart':'Son adımda tamamlanır'}</small></button></div>`)}

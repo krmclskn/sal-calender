@@ -19,12 +19,33 @@ const yolda=()=>decodeURI(location.hash.replace(/^#/,'').split('?')[0])||'/'
 let sira=0,suanki=null,temizle=[],acildi=false
 const kaydir={}
 const birakirken=f=>temizle.push(f)
+// Geri tuşu adım adım değil, bir üst yere götürür. Sayı küçüldükçe sayfa daha genel: 0 ana ekran, 4 bir işin adımı.
+const DERIN={'/uye/:id':2.2,'/':0,'/hosgeldin':0,'/profil':1,'/kesfet':1,'/takvim':1,'/topluluklar':1,'/spatial':1,'/yonetim':1,'/meslek/:id':2.7,'/kurulus/:id':2.65,'/bultenler/:c':2.5,'/seri/:id/masa':2.5,'/bulten/:id':2.8,'/iz/:id':2.8,'/mektup/:id':2.8,'/ekip/:id':2.8,'/gelisim/:a':2.4,'/modul/:id':2.6,'/cek':2.9,'/ekip/:id/basvur':3.5,'/is/:id/bitir':4,'/is/:id/:no':4,'/fikir/:n':4,'/oyna/:id':4,'/fork/:id':4,'/olustur/dene':4,
+ ...Object.fromEntries(['/kart','/izler','/deste','/orgu','/meslekler','/posta','/yolculuklar','/vitrin','/topluluk/:c','/ekipler','/ekiplerim','/kulupler','/soru','/iz-testi','/ayarlar','/deneme','/hedef','/kesfet/isler','/kesfet/ogren','/takvim/yer','/gelisim','/seri/:id','/olustur','/yonetim/yetki','/yonetim/kasa','/yonetim/kasa/:kod'].map(k=>[k,2]))}
+function derinlik(p){
+ const m=p.match(/^\/is\/([^/]+)\/bitir$/);if(m&&['tamam','onayda'].includes(isDurum(m[1])))return 3
+ return DERIN[SAYFALAR.find(s=>s.re.test(p))?.kalip]??3
+}
+let yigin=[],gidiyor=0
+// Geri gidiş hemen olmaz; o sırada gelen ikinci dokunuş iki kat geri atmasın.
+function atla(k){if(Date.now()-gidiyor<600)return;gidiyor=Date.now();history.go(k)}
+// Gidilecek yer zaten arkada duruyorsa üstüne yenisi eklenmez, oraya dönülür.
+function donus(p){
+ const j=yigin.lastIndexOf(p,sira-1)
+ if(sira<1||j<0||derinlik(p)>=derinlik(yolda()))return false
+ atla(j-sira);return true
+}
 function git(p,yerine){
  if(yolda()===p)return tazele()
+ if(!yerine&&donus(p))return
  if(yerine){history.replaceState({n:sira},'','#'+p);return gecisle()}
  location.hash=p
 }
-function geri(yedek='/'){sira>0?history.back():git(yedek,true)}
+function geri(yedek='/'){
+ const d=derinlik(yolda());let j=sira-1
+ while(j>=0&&!(yigin[j]&&derinlik(yigin[j])<d))j--
+ j>=0?atla(j-sira):git(yedek,true)
+}
 function boya(){
  for(const f of temizle.splice(0))try{f()}catch{}
  const p=yolda()
@@ -42,11 +63,13 @@ function boya(){
 // Aynı sayfayı yerinde günceller; kaydırma ve odak yerinde kalır.
 function tazele(){const y=scrollY;esitle();boya();scrollTo(0,y)}
 function gecisle(){
- const p=yolda(),onceki=suanki
+ const p=yolda(),onceki=suanki;gidiyor=0
  if(p.startsWith('kasa=')){git('/yonetim/kasa/'+p.slice(5),true);return}
  let n=history.state?.n
  if(n==null){n=onceki==null?0:sira+1;history.replaceState({n},'')}
  const geriMi=n<sira
+ if(n>sira)yigin.length=Math.min(yigin.length,n)
+ yigin[n]=p;try{sessionStorage.setItem('sal:yigin',JSON.stringify(yigin))}catch{}
  sira=n;suanki=p
  const yap=()=>{
   esitle();boya()
@@ -61,12 +84,15 @@ let adli=null
 function kapakAdi(el){if(adli)adli.style.viewTransitionName='';adli=el||null;if(el)el.style.viewTransitionName='kapak'}
 function sayfaKur(){
  history.scrollRestoration='manual'
+ try{if(history.state?.n)yigin=JSON.parse(sessionStorage.getItem('sal:yigin'))||[]}catch{}
+ try{modulKontrol()}catch{}
  addEventListener('hashchange',gecisle)
  let bek;addEventListener('scroll',()=>{clearTimeout(bek);const n=sira;bek=setTimeout(()=>{if(n===sira)kaydir[n]=scrollY},120)},{passive:true})
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#/"]')
   if(!a)return
   kaydir[sira]=scrollY
+  if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&donus(decodeURI(a.getAttribute('href').slice(1)))){e.preventDefault();return}
   kapakAdi(a.querySelector('[data-kapak]'))
  },true)
 }
@@ -97,8 +123,8 @@ function duyur(yazi,yol,ad){
 }
 
 // Kapaklar: SAL posterlerinin renk ve çizim dili tek yerde.
-const murekkep=[['#ff582d','#73142b'],['#f4eedb','#ff582d'],['#c5afff','#4821b7'],['#c5ed96','#155c49'],['#244eff','#99ccff'],['#1c1c20','#c5afff'],['#ffb8dc','#b41845'],['#ffbc36','#8b3408'],['#94d7fb','#123cb7'],['#9befc2','#156849'],['#8182ff','#191064'],['#eee167','#ae381d']]
-const renkAd=['Turuncu','Krem','Mor','Yeşil','Mavi','Siyah','Pembe','Sarı','Gök','Nane','Lavanta','Limon']
+const murekkep=[['#ff582d','#73142b'],['#f4eedb','#ff582d'],['#c5afff','#4821b7'],['#c5ed96','#155c49'],['#244eff','#99ccff'],['#1c1c20','#c5afff'],['#ffb8dc','#b41845'],['#ffbc36','#8b3408'],['#94d7fb','#123cb7'],['#9befc2','#156849'],['#8182ff','#191064'],['#eee167','#ae381d'],['#e2ac8f','#6b2a12']]
+const renkAd=['Turuncu','Krem','Mor','Yeşil','Mavi','Siyah','Pembe','Sarı','Gök','Nane','Lavanta','Limon','Kil']
 const desenAd=['Yörünge','Işın','Dama','Dalga','Kare','Halka','Damla','Basamak','Nokta','Tarama']
 const tekrar=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
 function desen(n){
@@ -121,7 +147,7 @@ function kapak(k,alt='',boy=''){
  const punto=Math.min(b.length>30?9.6:b.length>19?11.4:14,en>12?86/en*1.62:99)
  return `<span class="kapak ${k.foto?'fotolu':''} ${boy}" data-kapak style="background:${z};color:${m}">${k.foto?`<img alt="" loading="lazy" src="${kacis(k.foto)}">`:desen(k.desen??0)}${boy==='minik'?'':`<b lang="tr" style="font-size:${punto.toFixed(1)}cqw">${kacis(b)}</b>${alt?`<i>${alt}</i>`:''}`}</span>`
 }
-const logolar=['<img class="hm" alt="" src="hamle.png">',0,'<img alt="" src="spatial.jpg">',0]
+const logolar=['<img class="hm" alt="" src="hamle.png">',0,'<img alt="" src="spatial.jpg">',0,'<b class="rst">SR</b>']
 const amblem=c=>`<span class="amblem a${c}">${c===1?logo(3):c===3?logo(9):c==null||c<0?'<img alt="" src="sal.png">':logolar[c]}</span>`
 const kisiler=()=>KISILER
 function yuz(k,sinif=''){
@@ -134,7 +160,7 @@ const kisiYolu=k=>k==='sen'?'/profil':'/uye/'+k
 const yuzler=(a,en=5)=>`<span class="yuzler">${a.slice(0,en).map(k=>yuz(k)).join('')}${a.length>en?`<span class="yuz fazla">+${a.length-en}</span>`:''}</span>`
 
 // Yetkiler: yönetici verir, panelde görünür, bütün ekranlar buradan sorar.
-const ROLLER={uye:'Üye',kasa:'Kasa görevlisi',yonetici:'Yönetici',t0:'Hamle sorumlusu',t1:'Kahve Kulübü sorumlusu',t2:'Spatial Games sorumlusu',t3:'ACM sorumlusu',firma:'Akro (firma)'}
+const ROLLER={uye:'Üye',kasa:'Kasa görevlisi',yonetici:'Yönetici',t0:'Hamle sorumlusu',t1:'Kahve Kulübü sorumlusu',t2:'Spatial Games sorumlusu',t3:'ACM sorumlusu',t4:'SAL Roastery sorumlusu',firma:'Akro (firma)'}
 const verilen=(kisi,tur)=>db.yetki.some(y=>y.kisi===kisi&&y.tur===tur)
 const yetkili=tur=>db.rol==='yonetici'||db.rol===tur||verilen('sen',tur)||verilen('sen','yonetici')
 const toplulukYetkisi=c=>c==null||c<0?yetkili('yonetici'):yetkili('t'+c)

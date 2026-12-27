@@ -11,7 +11,7 @@ s = open(f'{kok}/index.html').read()
 s = s.replace('<script src="/environment.js"></script><script src="/storage.js"></script>', ortam + '<link rel="stylesheet" href="uygulama/uygulama.css">' + script(*[f'uygulama/{m}.js' for m in MOD]))
 s = s.replace('<script src="/supabase.js"></script>', '')
 s = re.sub(r'const SB_URL="[^"]*",SB_KEY="[^"]*"', 'const SB_URL="",SB_KEY=""', s)
-s = s.replace('<!doctype html>', '<!DOCTYPE html>').replace('<title>SAL — MekanSAL</title>', '<title>SAL — MekanSAL</title><meta name="claude:search" content="SAL kampüs uygulamasının çalışan önizlemesi: kahve kartı ve damgalar, adım adım görevler, topluluk bültenleri, etkinlik takvimi, ekipler, küçük oyunlar ve mürekkep ağaçlı profil. Siyah zemin, renkli poster kartlar. Loyalty card and campus community app prototype.">')
+s = s.replace('<!doctype html>', '<!DOCTYPE html>').replace('<title>SAL — MekanSAL</title>', '<title>SAL — MekanSAL</title><meta name="claude:search" content="SAL kampüs uygulamasının çalışan önizlemesi: kahve kartı ve damgalar, adım adım görevler, topluluk bültenleri, etkinlik takvimi, ekipler, küçük oyunlar ve modüler gelişim ağaçlı profil. Siyah zemin, renkli poster kartlar. Loyalty card and campus community app prototype.">')
 # Paylaşılan sayfada indirme çalışmaz; örnek klasör bağlantısı yerine not konur.
 s = re.sub(r'<a class="cwDownload"[^>]*>[^<]*</a>', '<p><small>Örnek klasör SAL’ın kendi adresinden iner.</small></p>', s)
 yaz('index.html', yol(s))

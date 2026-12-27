@@ -19,13 +19,13 @@ function kulupAra(q){document.getElementById('kulupler').innerHTML=kulupListe(q.
 
 sayfa('/topluluk/:c',c=>{
  c=+c;const t=TOPLULUKLAR[c];if(!t)return null
- const b=tumBulten().filter(x=>x.c===c),e=etkinlikler().filter(x=>x.c===c),ileri=e.filter(x=>!gecti(x)),oldu=e.filter(x=>gecti(x)&&x.sonuc),is=tumIsler().filter(w=>w.c===c&&!w.seri),yon=toplulukYetkisi(c),bek=bekleyenler().filter(w=>w.c===c),v=VITRIN.filter(x=>x.c===c)
+ const b=tumBulten().filter(x=>x.c===c),e=etkinlikler().filter(x=>x.c===c||x.ortak===c),ileri=e.filter(x=>!gecti(x)),oldu=e.filter(x=>gecti(x)&&x.sonuc),is=tumIsler().filter(w=>(w.c===c||w.ortak===c)&&!w.seri),yon=toplulukYetkisi(c),bek=bekleyenler().filter(w=>w.c===c||w.ortak===c),v=VITRIN.filter(x=>x.c===c)
  return ust(KISA[c],'','/topluluklar')+`<div class="topHero" style="--z:${murekkep[t.renk][0]};--m:${murekkep[t.renk][1]}"><img alt="" src="${t.foto}"><div>${amblem(c)}<h1>${t.ad}</h1><p>${t.soz}</p></div></div>
  <div class="topSatir">${yuzler(t.kisi)}<span>${t.tur}</span>${dug(takipte(c)?im('tik')+' Takiptesin':'Takip et',`takipDegis(${c})`,takipte(c)?'pill':'pill dolu')}</div>
  ${yon?`<div class="yonet"><b>Bu sayfayı sen yönetiyorsun</b><div>${link('/yaz/'+c,im('yazi')+' Bülten yaz')}${link('/olustur',im('isaret')+' İş aç')}${link('/etkinlik/ac',im('takvim')+' Etkinlik aç')}</div>${bek.length?liste(bek,w=>link('/onay/'+w.id,`<span><small>Onayını bekliyor</small><b>${kacis(w.ad)}</b></span>${im('ok')}`,'satir')):''}</div>`:''}
  ${bolum('Bülten',b.length?bultenKarti(b[0],'mansete')+`<div class="haberler">${liste(b.slice(1,4),x=>bultenKarti(x))}</div>`:bos('İlk yazı yakında.'),b.length>4?link('/bultenler/'+c,'Hepsi','pill'):'')}
  ${ileri.length?bolum('Gel, otur',`<div class="serit genis">${liste(ileri,etkinlikKarti)}</div>`,link('/takvim','Takvim','pill')):''}
- ${bolum('Birlikte yapılanlar',c===0?`<div class="serit genis">${liste(ekipler(),ekipKarti)}</div><div class="ikili">${link('/ekipler','Açık roller','ikinci')}${link('/fikir','Fikir getir','ana')}</div>`:c===2?`<div class="serit">${liste(oyunlar(),oyunKarti)}</div><div class="ikili">${link('/spatial','Oyun salonu','ikinci')}${link('/is/oyununu-getir','Oyununu getir','ana')}</div>`:`<div class="serit">${liste(is,w=>isKarti(w))}</div>`)}
+ ${c===4?kurulusBolumu(is.filter(w=>w.id.startsWith('w-roastery'))):bolum('Birlikte yapılanlar',c===0?`<div class="serit genis">${liste(ekipler(),ekipKarti)}</div><div class="ikili">${link('/ekipler','Açık roller','ikinci')}${link('/fikir','Fikir getir','ana')}</div>`:c===2?`<div class="serit">${liste(oyunlar(),oyunKarti)}</div><div class="ikili">${link('/spatial','Oyun salonu','ikinci')}${link('/is/oyununu-getir','Oyununu getir','ana')}</div>`:`<div class="serit">${liste(is,w=>isKarti(w))}</div>`)}
  ${(c===0||c===2)&&is.length?bolum('Tek başına dene',`<div class="serit">${liste(is,w=>isKarti(w))}</div>`):''}
  ${v.length?bolum('Çıkan işler',`<div class="serit">${liste(v,vitrinKarti)}</div>`):''}
  ${oldu.length?bolum('Geçen masadan',liste(oldu,x=>`<div class="gecen"><small>${gunAdi(x.tarih)} · ${x.geldi.length} kişi geldi</small><b>${kacis(x.sonuc)}</b>${yuzler(x.geldi)}</div>`)):''}
@@ -45,6 +45,12 @@ sayfa('/bulten/:id',id=>{
 })
 function bultenSil(id){const c=bultenBul(id).c;db.bulten=db.bulten.filter(b=>b.id!==id);persist();git('/topluluk/'+c,true)}
 
+// Roastery'nin kuruluşu: hangi parça tamam, sırada ne var?
+const KURULUS=[['Söz','ad-soz'],['Kimlik','logo','renk-kagit'],['Kahve','profil','tadim-dili','ev-harmani'],['Nesne','paket','fincan','menu'],['Hesap','maliyet','stok'],['Açılış','urun-foto','siparis-araci','satis-masasi']]
+function kurulusBolumu(is){
+ const n=is.filter(w=>isDurum(w.id)==='tamam').length
+ return bolum('Markayı birlikte kuruyoruz',`<div class="kurulus">${liste(KURULUS,([ad,...k],i)=>`<section style="${renkS([7,0,12,1,3,11][i])}"><h3><i>${i+1}</i>${ad}</h3>${liste(k.map(x=>is.find(w=>w.id==='w-roastery-'+x)).filter(Boolean),w=>link('/is/'+w.id,`<span><b>${kacis(w.ad)}</b><small>${w.ortak!=null?KISA[w.ortak]+' ile ortak · ':''}${DURUM[isDurum(w.id)]||kacis(dkYaz(w))}</small></span>${isDurum(w.id)==='tamam'?im('tik'):im('ok')}`,'satir'))}</section>`)}</div>`,`<small>${n} / ${is.length}</small>`)
+}
 // Bülten yazma: blok blok kurulur.
 const BLOK={p:['Yazı','yazi'],h:['Ara başlık','oku'],alinti:['Söz','test'],foto:['Görsel','foto']}
 const BSAB=[['Haber','Ne oldu, kim vardı, ne öğrendiniz?',0,3,['p','alinti','p']],['Duyuru','Ne, ne zaman, kim gelsin?',4,5,['p']],['Rehber','Bildiğin bir şeyi üç adımda anlat',7,7,['p','h','p']]]

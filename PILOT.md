@@ -27,7 +27,7 @@ Durum: **Var** önizlemede çalışıyor · **Örnek** ekranı ve kuralı var, v
 | 11 | Fikirden ekibe: sorun, kanıt, deneme, roller | Var | Üyeler arası başvuru ve bildirim |
 | 12 | Firma işi: küçük parçalar, ödül havuzu, tanışma | Örnek | Firma sözleşmesi, ödeme yolu, kullanım hakkı metni |
 | 13 | Spatial Games: oyna, forkla, vitrine koy | Var | Forkların herkese açılması |
-| 14 | Profil: gelişim ağacı, izler, mektuplar | Var | Görünürlük ayarının sunucuda uygulanması |
+| 14 | Profil: öğrenme tipi, 12 alan ve 84 modüllü gelişim ağacı (kanıtlı), 90 iz stickerı, 6 destede 44 kart, mektuplar | Var | Görünürlük ayarının sunucuda uygulanması |
 | 15 | Yetkiyi yöneticinin vermesi ve alması | Var | Yetkinin sunucuda denetlenmesi |
 | 16 | Günün soruları, 119 soruluk havuz | Var | Yanıtların saklanması için açık izin |
 | 17 | Bildirim, şikâyet ve hesap silme | Yok | Uygulama mağazası ve KVKK için gerekli |
@@ -44,3 +44,11 @@ Durum: **Var** önizlemede çalışıyor · **Örnek** ekranı ve kuralı var, v
 
 ## Dosyalar
 `uygulama/icerik.js` içerik · `sorular.js` soru havuzu · `isler.js` görevler · `olustur.js` şablonlar · `topluluk.js` · `hamle.js` · `takvim.js` · `oyun.js` · `profil.js` · `yonetim.js` · `ana.js` · `temel.js` sayfa sistemi
+
+## Örgü: iş, iz, modül, meslek
+- Her iş en az bir modülü besler; bazı işler iz de bırakır. Modüller 14 mesleğe ve 6 ekip yoluna uzanır. Profil → Örgün, hangi işin neyi açtığını gösterir.
+- Üye öğrenci, mezun, akademisyen ya da personel olduğunu seçer; kendisine açık olmayan işi başlatamaz.
+- SAL Roastery beşinci topluluk. On dört kuruluş işi var; bazıları Kahve Kulübü, Hamle ve ACM ile ortak. Ortak işi iki topluluğun sorumlusu da onaylar.
+- İçerik `SAL-An-Iz-Bag/veri/v4` klasöründe durur. Değişince: `python3 araclar/orgu-derle.py`
+- Hazır tasarımları almak için: `python3 araclar/tasarim-al.py <klasör>`. Beklenen 370 ad `araclar/tasarim-adlari.txt` içinde. Görseli olmayan parça kendi çizimiyle görünür.
+- Nil, Okan ve öteki üyeler örnektir. Mesleklerdeki fiyat ve sözleşme notları hukuki ya da mali görüş değildir.

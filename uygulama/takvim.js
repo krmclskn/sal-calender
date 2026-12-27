@@ -9,8 +9,8 @@ const katDurum=id=>db.kat[id]?.durum
 const gelenler=e=>[...(e.dolu||[]),...(katDurum(e.id)?['sen']:[])]
 const benimE=e=>e.kisi==='sen'||!!katDurum(e.id)
 const bosYer=e=>e.acik-gelenler(e).length
-const etkinlikYonet=e=>e.kisi==='sen'||(e.c>=0&&e.c<4?toplulukYetkisi(e.c):yetkili('yonetici'))
-const yerKime=e=>e.c>=0&&e.c<4?KISA[e.c]:e.diger||(e.kisi==='sen'?db.ad||'Sen':'SAL')
+const etkinlikYonet=e=>e.kisi==='sen'||(e.c>=0&&e.c<TOPLULUKLAR.length?toplulukYetkisi(e.c)||e.ortak!=null&&toplulukYetkisi(e.ortak):yetkili('yonetici'))
+const yerKime=e=>e.c>=0&&e.c<TOPLULUKLAR.length?KISA[e.c]+(e.ortak!=null?' ve '+KISA[e.ortak]:''):e.diger||(e.kisi==='sen'?db.ad||'Sen':'SAL')
 const etkinlikKarti=e=>link('/etkinlik/'+e.id,kapak(e,`${gunAdi(e.tarih)} ${e.s}`,'yatay')+`<span class="kunye"><span>${e.yer} · ${kacis(yerKime(e))}</span><b>${katDurum(e.id)?'Gidiyorsun':bosYer(e)>0?bosYer(e)+' yer':'Dolu'}</b></span>`,'etk')
 const etkinlikSatiri=e=>link('/etkinlik/'+e.id,`<time>${e.s}<small>${e.e}</small></time>${kapak(e,'','minik')}<span><b>${kacis(e.ad)}</b><small>${e.yer} · ${kacis(yerKime(e))}</small></span><em class="${katDurum(e.id)==='geliyorum'||e.kisi==='sen'?'benim':''}">${e.durum==='onayda'?'Onayda':e.kisi==='sen'?'Senin':katDurum(e.id)?'Gidiyorsun':e.acik?bosYer(e)>0?bosYer(e)+' yer':'Dolu':'Kapalı'}</em>`,'satir etkS')
 
