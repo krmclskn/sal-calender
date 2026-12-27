@@ -276,7 +276,7 @@ async function cash(op,token){
 }
 function profile(){
  if(!account)return '<button class="action" onclick="signIn()">Giriş yap veya hesap oluştur</button>'
- return `${inLab?btn("Test paneli · "+roles[db.role]+" ↗","labPanel()"):""}<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}${betweenLinks()}${inLab?(db.role>=5?btn("Bülteni yönet","bulletinEditor("+(db.role-5)+")"):"")+btn("Katıldıklarım","go(0);openShelf(-2)")+btn("Quest rotaları","routeMap()")+btn("Yarışmalar","go(0);openShelf(5)")+btn("Hamle · Ekiplerim","myTeams()")+btn("Hamle · Ekip isteklerim","teamBoard(0)")+btn("Yanıtlarım ve izinler","answerHistory()")+btn("Topluluklar","openClubs()")+labProgress():""}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
+ return `${inLab?btn("Test paneli · "+roles[db.role]+" ↗","labPanel()"):""}<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}${betweenLinks()}${inLab?(db.role>=5?btn("Bülteni yönet","bulletinEditor("+(db.role-5)+")"):"")+btn("Katıldıklarım","go(0);openShelf(-2)")+btn("Yolum","routeBoard()")+btn("Yarışmalar","go(0);openShelf(5)")+btn("Hamle · Ekiplerim","myTeams()")+btn("Hamle · Ekip isteklerim","teamBoard(0)")+btn("Yanıtlarım ve izinler","answerHistory()")+btn("Topluluklar","openClubs()")+(db.role===3?btn("SAL paneli","salDesk()"):"")+growth()+labProgress():""}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
  ${state.admin?'<button class="action" onclick="builder()">Quest oluştur</button>'+state.queue.map(item=>`<div class="box">${escapeText(catalog[item.quest][0])}<p>${escapeText(item.note)}</p><button class="action" onclick="run('approve',{revision:'${item.revision}'})">Onayla</button><button class="action" onclick="run('return',{feedback:inLab?prompt('Düzeltme notu'):'',revision:'${item.revision}'})">Düzeltme iste</button></div>`).join(''):''}
  <button class="action" onclick="client.auth.signOut().then(()=>location.reload())">Çıkış yap</button>`
 }
@@ -1122,7 +1122,7 @@ function openCowork(){
  cwPaint();scrollTo(0,0)
 }
 
-if(inLab){initEvents();catalog.push(...programs.map(specFor))}
-start().then(()=>{if(inLab){pilotRoute();const params=new URLSearchParams(location.search),id=Number(params.get('event'));if(params.has('pin')&&db.events[id])sessionView(id,checkIn(id,db.id,params.get('pin')))}
-if(previewEnabled&&!inLab){signIn();return}if(location.hash==="#topluluklar")openClubs();if(location.hash==="#spatial-games")openGames()})
+if(inLab)uygulamaAc()
+else if(previewEnabled)main.innerHTML='<div class="onGiris"><img alt="SAL" src="sal.png"><h1>SAL önizleme</h1><p>Veriler yalnız bu cihazda kalır.</p><button class="action" onclick="girLab()">Test üyesi olarak gir</button></div>'
+else start().then(()=>{if(location.hash==="#topluluklar")openClubs();if(location.hash==="#spatial-games")openGames()})
 </script></html>

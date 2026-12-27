@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 130">
+<defs><filter id="goo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.1" result="b"></feGaussianBlur><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"></feColorMatrix></filter></defs>
+<g filter="url(#goo)">
+<circle cx="60" cy="62" r="27" fill="#101010"></circle>
+<circle cx="97" cy="84" r="6" fill="#101010"></circle>
+<circle cx="90" cy="34" r="4.5" fill="#101010"></circle>
+</g>
+<circle cx="60" cy="62" r="12" fill="#E9E5DE"></circle>
+<circle cx="60" cy="62" r="5" fill="#101010"></circle>
+</svg>

@@ -1,0 +1,28 @@
+# Önizlemenin tek başına çalışan kopyasını çıkarır: sunucu ve Supabase bağlantısı yok.
+import os, re, shutil, sys
+kok = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); hedef = sys.argv[1]
+os.makedirs(hedef, exist_ok=True)
+MOD = re.search(r"\[('temel'.*?)\]", open(f'{kok}/storage.js').read()).group(1).replace("'", '').split(',')
+def yol(s): return re.sub(r'(src|href)="/([^"/])', r'\1="\2', s)
+def yaz(ad, s): open(f'{hedef}/{ad}', 'w').write(s)
+script = lambda *a: ''.join(f'<script src="{x}"></script>' for x in a)
+ortam = script('environment.js', 'preview.js', 'storage.js')
+s = open(f'{kok}/index.html').read()
+s = s.replace('<script src="/environment.js"></script><script src="/storage.js"></script>', ortam + '<link rel="stylesheet" href="uygulama/uygulama.css">' + script(*[f'uygulama/{m}.js' for m in MOD]))
+s = s.replace('<script src="/supabase.js"></script>', '')
+s = re.sub(r'const SB_URL="[^"]*",SB_KEY="[^"]*"', 'const SB_URL="",SB_KEY=""', s)
+s = s.replace('<!doctype html>', '<!DOCTYPE html>').replace('<title>SAL — MekanSAL</title>', '<title>SAL — MekanSAL</title><meta name="claude:search" content="SAL kampüs uygulamasının çalışan önizlemesi: kahve kartı ve damgalar, adım adım görevler, topluluk bültenleri, etkinlik takvimi, ekipler, küçük oyunlar ve mürekkep ağaçlı profil. Siyah zemin, renkli poster kartlar. Loyalty card and campus community app prototype.">')
+# Paylaşılan sayfada indirme çalışmaz; örnek klasör bağlantısı yerine not konur.
+s = re.sub(r'<a class="cwDownload"[^>]*>[^<]*</a>', '<p><small>Örnek klasör SAL’ın kendi adresinden iner.</small></p>', s)
+yaz('index.html', yol(s))
+g = open(f'{kok}/son-sinyal.html').read()
+g = g.replace('<script src="/environment.js"></script><script src="/storage.js"></script>', ortam).replace('href="/#spatial-games"', 'href="index.html#spatial-games"')
+yaz('son-sinyal.html', yol(g))
+yaz('environment.js', 'const previewEnabled=true\n')
+yaz('preview.js', open(f'{kok}/preview.js').read())
+yaz('storage.js', re.sub(r'\nif\(inLab\).*', '', open(f'{kok}/storage.js').read()))
+yaz('manifest.webmanifest', '{"name":"SAL"}')
+for f in ['atelier.jpg','coffee.jpg','code.jpg','games.jpg','hamle.png','mekan.png','sal.png','sal-192.png','apple-touch-icon.png','spatial.jpg','qrcode.min.js','three.min.js']: shutil.copy(f'{kok}/{f}', hedef)
+for d in ['mcp','uygulama']: shutil.copytree(f'{kok}/{d}', f'{hedef}/{d}', dirs_exist_ok=True, ignore=shutil.ignore_patterns('_*'))
+kalan = re.findall(r'(?:src|href)="/[^"/][^"]*"', open(f'{hedef}/index.html').read() + open(f'{hedef}/son-sinyal.html').read())
+print('mutlak yol kaldı:', kalan, '· dosya:', sum(len(f) for _, _, f in os.walk(hedef)))

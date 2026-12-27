@@ -1,31 +1,46 @@
-# SAL yerel pilotu
+# SAL uygulaması: önizleme ve platform gereklilikleri
 
-Depo kökünde `python3 -m http.server 4173 --bind 127.0.0.1` çalıştır. http://127.0.0.1:4173/ adresini aç. Test kullanıcısı olarak gir. Ayrı bir tarayıcı profili ayrı bir örnek hesap açar. Veri bu tarayıcıda saklanır. Aynı denemeyi tek sekmede sürdür.
+## Aç
+- **Telefonda:** `Telefonda Aç.command` dosyasına çift tıkla, çıkan kareyi telefonun kamerasıyla okut. Telefon ve bilgisayar aynı Wi-Fi'da olmalı.
+- **Bilgisayarda:** `python3 -m http.server 4173 --bind 127.0.0.1`, sonra http://127.0.0.1:4173/
+- **Rol değiştir:** Profil → Deneme ayarları. Üye, kasa, topluluk sorumlusu, firma ve yönetici gözünden bakılır.
+- **Tek başına kopya:** `python3 araclar/paket.py <klasör>`. Sunucu ve Supabase bağlantısı içermez.
+- **Test:** `node pilot.test.cjs`
 
-Test modu environment.js içinde yalnızca yerel sunucu adları için açılır. Test kullanıcıları yerel bağdaştırıcıyı kullanır. Yayın alan adında test girişi ve test ekranları yüklenmez. Pilot verileri kurmacadır. Girişte İTÜ e-postası aranmaz. Kişisel bilgi, gerçek eser veya özel bağlantı girme.
+Önizleme yalnız bu bilgisayarda ve özel ağ adreslerinde açılır (`environment.js`). Yayındaki alan adında eski akış aynen çalışır.
 
-## Deneme rotaları
+## Gereklilikler
+Durum: **Var** önizlemede çalışıyor · **Örnek** ekranı ve kuralı var, verisi örnek · **Yok** yapılmadı
 
-- /?view=panel üzerinden kilitleri Gerçek kurallar yap. Yeni üye seçeneği test kaydını sıfırlar. Hazır durumlar önceki test verisinin yerini alır.
-- /?view=hamle üzerinden Masadan İlk Adıma eğitimine katıl. Teslim gönder. Test panelinden yönetici rolüne geçip Profil ve teslimler bölümünde incele. Topluluğa döndüğünde bir sonraki adım açılır. Aynı kayıt Keşfet → Üret → Hamle altında da bulunur.
-- /?view=coffee üzerinden beş adımı sırayla teslim et. Örnek sorumluları SAL yöneticisi temsil eder.
-- /?view=calendar üzerinden bir etkinlik aç. İlk atölye için başlangıç görevlerini ve günün sorusunu tamamla. Yönetici rolüyle takvimde başvuruyu onayla. Amfi ve Salon için görüşme kutusu gerekir.
-- Kodu denemek için önceden eklenmiş Fikir Masası'nı kullan. Etkinliği açan kişi rolüyle etkinlik saatini seç. Kodu al. Üye rolüne geçip aynı etkinlikte gir. Kendi açtığın etkinliğe dışarıdan katılamazsın. Örnek kişilerle son yeri doldurabilirsin.
-- /?view=competitions üzerinden Kampüste 15 Saniye şartlarını incele. Yarışmaya hazır üye durumunda başvur. İsim içermeyen örnek çalışma bağlantılarını yaz. Test paneli → Yarışmalar ve jüri bölümünden yönetici uygunluğu kontrol eder, jüri puan ve dereceyi girer, üye sonucu okur.
-- Kartta QR oluşturduktan sonra kasa rolüne geç. Test panelinde son QR ile damga veya hediye işlemine bas. QR iki dakika geçerli ve tek kullanımlı.
+| # | Gereklilik | Durum | Yayın için gereken |
+|---|---|---|---|
+| 1 | Kart en üstte, 9 damgada hediye kahve | Var | Üye hesabı ve sunucuda damga kaydı |
+| 2 | Kahve QR'ı ve kasada işleme | Örnek | Kasa ile üye şu an aynı cihazın verisini kullanıyor. Kod sunucuda üretilip bir kez kullanılmalı |
+| 3 | Kasa programına (POS) bağlantı | Yok | Hangi kasa programının kullanıldığı ve bağlantı izni |
+| 4 | Kanıtlı görevle damga | Var | Onayın ve damganın sunucuda verilmesi |
+| 5 | Tipli adımlar: görsel, yazı, işaretle, test, bağlantı, oku | Var | Görseller için dosya deposu |
+| 6 | Şablondan görev, etkinlik ve bülten hazırlama, kapak görseli | Var | Taslağın hesaba kaydı |
+| 7 | Topluluk sayfası ve bülten | Var | Toplulukların kendi içeriğini girmesi |
+| 8 | Takvim, açık davet, yer çakışması | Örnek | Ortak veri. İki kişi aynı saati aynı anda alamamalı |
+| 9 | Yer hakkı: başlangıç testi, görevle artış | Var | Hakkın sunucuda tutulması |
+| 10 | Katılım kodu (5 dakikada yenilenir) | Var | Kodun sunucuda üretilmesi |
+| 11 | Fikirden ekibe: sorun, kanıt, deneme, roller | Var | Üyeler arası başvuru ve bildirim |
+| 12 | Firma işi: küçük parçalar, ödül havuzu, tanışma | Örnek | Firma sözleşmesi, ödeme yolu, kullanım hakkı metni |
+| 13 | Spatial Games: oyna, forkla, vitrine koy | Var | Forkların herkese açılması |
+| 14 | Profil: gelişim ağacı, izler, mektuplar | Var | Görünürlük ayarının sunucuda uygulanması |
+| 15 | Yetkiyi yöneticinin vermesi ve alması | Var | Yetkinin sunucuda denetlenmesi |
+| 16 | Günün soruları, 119 soruluk havuz | Var | Yanıtların saklanması için açık izin |
+| 17 | Bildirim, şikâyet ve hesap silme | Yok | Uygulama mağazası ve KVKK için gerekli |
 
-## Kapsam
+## Önerilen sıra
+1. Hesap, kart, kasa kodu ve yetkiler (1, 2, 15). Uygulama müdavim kartı olarak çıkar.
+2. Görev teslimi, onay ve görsel deposu (4, 5, 6).
+3. Takvim ve topluluk sayfaları (7, 8, 9, 10).
+4. Ekipler, bildirim ve oyun forkları (11, 13, 17).
+5. İlk gerçek firma işi (12).
 
-Yalnızca ana uygulamadaki Takvim düğmesi pilot takvimini açar. Eski /takvim sayfası ayrı kalır. Puanlar, takvim, yanıtlar, takipler ve teslimler sunucuya gönderilmez. Eser bağlantıları metin olarak saklanır. Jüride profil bilgileri gösterilmez. Metin veya bağlantı içindeki isimler otomatik temizlenmez. Kullanıcılar arası eşzamanlılık, QR ile ikinci cihazdan katılım, kalıcı hesap eşitlemesi ve sunucu tarafı yetkileri bu pilotun dışında kalır.
+## Örnek olanlar
+Üyeler, ekipler, bülten yazıları, etkinlikler ve Akro serisi örnektir. Akro ile anlaşma, 12.000 TL'lik havuz ve ödüller gerçek değildir. Yayından önce gerçek içerikle değişmeli.
 
-Yerel testleri `node pilot.test.cjs` ile çalıştır. Hamle işareti hamlehub.com/hamle-logo.png adresinden alındı. Son Sinyal mevcut Three.js 0.160.0 sürümünü yerel dosyadan kullanır.
-
-## Takvim pilotu
-
-Test paneli profildeki avatar üzerinden veya /?view=panel bağlantısından açılır. Kilitler için Gerçek kurallar seç. Hazır durumlar → Fokus hakkı olan üye, önceki test kaydının yerine dört örnek onaylı katkı ve 20 kişisel puan yükler. Bu hazır durum gerçek kuralları otomatik açar. Kendi kaydını korumak için hazır durum seçmeden ilerle.
-
-Takvim → Etkinlik aç üzerinden Deneyim veya Fokus seç. Atölye bedeli kişisel puandan ayrılır. Rolü yöneticiye geçirip aynı haftada Onaylar filtresini aç. Reddettiğinde gerekçe gir. Kullanım hakkım altında harcama ve iade ayrı görünür. Amfi ve Salon için yüz yüze görüşme kutusu da gerekir. Hepsi açık modunda puan veya hak eksik olsa bile deneme yapılabilir. Böyle bir başvuru gerçek kurallara geçildiğinde onaylanamaz.
-
-Katkı hakkı, onaylanmış bir topluluk görevi veya dışarıdan katılımı doğrulanmış bir topluluk Deneyimiyle açılır. Yönetici test üyesine gerekçeli SAL ekip hakkı da tanıyabilir. Bu hak puan eklemez. 14 günlük kişi ve ekip aralığı ile 17.00–21.00 arasında haftada en fazla iki Fokus pilot varsayımlarıdır. Ekip kontrolü şimdilik topluluk kimliğine göre yapılır.
-
-Günlük serinin yalnızca ilk yanıtı puan verir. Yanıtların, izinlerin, toplu sonuç ve yeniden başlatma seçeneğin profilindedir. Katıl, Üret ve Oyna artık Keşfet boyunca sıralanan içerik gruplarıdır.
+## Dosyalar
+`uygulama/icerik.js` içerik · `sorular.js` soru havuzu · `isler.js` görevler · `olustur.js` şablonlar · `topluluk.js` · `hamle.js` · `takvim.js` · `oyun.js` · `profil.js` · `yonetim.js` · `ana.js` · `temel.js` sayfa sistemi
